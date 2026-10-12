@@ -1,1 +1,42 @@
 # smart-prosthesis
+
+A self-built myoelectric prosthetic hand with a wrist-mounted camera. During a reach, vision will classify the grasp the object affords, while surface EMG (sEMG) supplies the user's intent and force. Three control paradigms will be implemented on the same hardware and compared in a within-subject study with able-bodied participants wearing the hand on a bypass socket:
+
+- **A. Conventional myoelectric:** the user selects the grasp with distinct muscle contractions.
+- **B. Semi-autonomous:** vision selects the grasp; EMG only signals "now" and "how hard".
+- **C. Multimodal fusion:** the user selects, with vision fused in to improve accuracy. Several fusion rules will be compared offline on recorded trials.
+
+Vision is planned as monocular grasp classification only (four classes: palmar, lateral, tri-digit, bi-digit), with no depth and no pose estimation. Classifier confidence will be calibrated before fusion, and inference cost on CPU will be reported.
+
+## Status
+
+Early development. The Python environment is set up; there is no runnable code yet. Next step: collecting the vision dataset with a laptop webcam.
+
+## Setup
+
+Developed on Ubuntu 26.04 with Python 3.14; other Python versions are untested.
+
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt
+```
+
+The development machine and toolchain are described in [docs/environment.md](docs/environment.md).
+
+## Repository layout
+
+```
+docs/            environment, references, devlog, design decision records (adr/)
+requirements.txt pinned Python dependencies
+```
+
+More directories (vision code, ROS 2 packages, firmware, hardware files) will be added as the project grows. Design decisions are recorded in [docs/adr/](docs/adr/).
+
+## References
+
+See [docs/references.md](docs/references.md).
+
+## Licence
+
+MIT. See [LICENSE](LICENSE).

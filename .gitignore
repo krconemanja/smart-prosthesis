@@ -1,0 +1,18 @@
+# Python
+.venv/
+__pycache__/
+*.pyc
+
+# Recorded data and captures (large; back up separately)
+/data/
+*.mcap
+*.db3
+
+# Model checkpoints (commit final ONNX exports deliberately, see ml/models/)
+*.pt
+*.pth
+
+# Editor / OS
+.vscode/
+.idea/
+.DS_Store
