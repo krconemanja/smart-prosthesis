@@ -5,9 +5,9 @@ Progress log for the smart prosthesis project, newest entry first. Weeks are cou
 ## Week 1 (12.–18.10.2026, in progress)
 
 - Set up the development environment: Python virtual environment with PyTorch (CPU), ONNX Runtime, OpenCV and scikit-learn; versions pinned in `requirements.txt`.
-- Created the repository: README, MIT licence, environment description, reference list.
+- Created the repository and pushed it to GitHub: README, MIT licence, environment description, reference list with DOIs checked against the papers.
 - Decided to mount the camera on the dorsal wrist instead of the palm (ADR-001).
-- Revised the project plan.
+- Revised the project plan; development weeks now counted from 12.10.
 
 ## Phase 0: literature review and planning (3.8.–11.10.2026)
 
