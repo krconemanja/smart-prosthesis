@@ -6,9 +6,7 @@ import torch
 from model import build_model, GRASP_CLASSES
 
 
-# One ResNet and one MobileNet: they take different branches when the head is
-# replaced (model.fc vs model.classifier[-1]).
-@pytest.mark.parametrize("model_name", ["mobilenet_v3_small", "resnet18"])
+@pytest.mark.parametrize("model_name", list(BACKBONES))
 def test_build_model_outputs_one_score_per_class(model_name):
     model, _ = build_model(model_name)
 
@@ -19,7 +17,7 @@ def test_build_model_outputs_one_score_per_class(model_name):
     assert out.shape == (1, len(GRASP_CLASSES))
 
 
-@pytest.mark.parametrize("model_name", ["mobilenet_v3_small", "resnet18"])
+@pytest.mark.parametrize("model_name", list(BACKBONES))
 def test_only_head_is_trainable_when_frozen(model_name):
     model, _ = build_model(model_name)
     trainable = []
