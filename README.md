@@ -28,10 +28,11 @@ The development machine and toolchain are described in [docs/environment.md](doc
 
 ```
 docs/            environment, references, devlog, design decision records (adr/)
+ml/              vision grasp classifier: model definition and fine-tuning script
 requirements.txt pinned Python dependencies
 ```
 
-More directories (vision code, ROS 2 packages, firmware, hardware files) will be added as the project grows. Design decisions are recorded in [docs/adr/](docs/adr/).
+Recorded data lives in `data/` and is not committed. More directories (ROS 2 packages, firmware, hardware files) will be added as the project grows. Design decisions are recorded in [docs/adr/](docs/adr/).
 
 ## References
 
