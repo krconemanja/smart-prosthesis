@@ -10,7 +10,7 @@ Vision is planned as monocular grasp classification only (four classes: palmar, 
 
 ## Status
 
-Early development. The Python environment is set up; there is no runnable code yet. Next step: collecting the vision dataset with a laptop webcam.
+Early development. The grasp-classifier model setup (`ml/model.py`) is in place and tested; training code is not written yet. Next step: collecting the vision dataset with a laptop webcam.
 
 ## Setup
 
@@ -22,16 +22,27 @@ source .venv/bin/activate
 pip install -r requirements.txt
 ```
 
+Run the tests from the repository root:
+
+```bash
+pytest -v
+```
+
+The first run downloads the pretrained ImageNet weights (~100 MB) to `~/.cache/torch`.
+
 The development machine and toolchain are described in [docs/environment.md](docs/environment.md).
 
 ## Repository layout
 
 ```
 docs/            environment, references, devlog, design decision records (adr/)
+ml/              vision grasp classifier: model definition and fine-tuning script
+tests/           pytest tests for ml/
+pytest.ini       pytest configuration
 requirements.txt pinned Python dependencies
 ```
 
-More directories (vision code, ROS 2 packages, firmware, hardware files) will be added as the project grows. Design decisions are recorded in [docs/adr/](docs/adr/).
+Recorded data lives in `data/` and is not committed. More directories (ROS 2 packages, firmware, hardware files) will be added as the project grows. Design decisions are recorded in [docs/adr/](docs/adr/).
 
 ## References
 
