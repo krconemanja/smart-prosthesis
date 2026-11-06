@@ -10,7 +10,7 @@ Vision is planned as monocular grasp classification only (four classes: palmar, 
 
 ## Status
 
-Early development. The grasp-classifier model setup (`ml/model.py`) is in place and tested; training code is not written yet. Next step: collecting the vision dataset with a laptop webcam.
+Early development. The grasp-classifier model setup (`ml/model.py`) is in place and tested; training code is not written yet. Next step: collecting the vision dataset with a phone camera.
 
 ## Setup
 

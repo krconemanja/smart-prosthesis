@@ -3,6 +3,7 @@
 from torchvision import models
 import torch.nn as nn
 
+# Grasp classes based on Došen et al. 2010 (see docs/references.md).
 # Output order of the classifier. Dataset folders, confusion matrices and the
 # fusion code must all use this same order.
 GRASP_CLASSES = ["palmar", "lateral", "tri_digit", "bi_digit"]

@@ -1,4 +1,4 @@
-"""Fine-tune a grasp classifier on the webcam dataset. Work in progress."""
+"""Fine-tune a grasp classifier on the phone dataset. Work in progress."""
 
 from model import build_model, GRASP_CLASSES
 
