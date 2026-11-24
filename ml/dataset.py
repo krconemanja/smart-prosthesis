@@ -12,7 +12,8 @@ GRASP_CLASS_TO_INDEX = {name: i for i, name in enumerate(GRASP_CLASSES)}
 def list_images(root: Path) -> list[tuple[Path, int, str]]:
     """Return a list of all samples.
 
-    Sample: Image path, number of the class, name of the object."""
+    Each sample is (image path, class index, object name.
+    """
 
     samples = []
 
@@ -23,7 +24,7 @@ def list_images(root: Path) -> list[tuple[Path, int, str]]:
         label = GRASP_CLASS_TO_INDEX[class_folder.name]
 
         for object_folder in sorted(class_folder.iterdir()):
-            if object_folder.is_dir():
+            if not object_folder.is_dir():
                 continue
 
             for file in sorted(object_folder.iterdir()):
