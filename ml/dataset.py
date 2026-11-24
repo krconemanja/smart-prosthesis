@@ -12,7 +12,7 @@ GRASP_CLASS_TO_INDEX = {name: i for i, name in enumerate(GRASP_CLASSES)}
 def list_images(root: Path) -> list[tuple[Path, int, str]]:
     """Return a list of all samples.
 
-    Each sample is (image path, class index, object name.
+    Each sample is (image path, class index, object name)
     """
 
     samples = []
