@@ -1,0 +1,42 @@
+from pathlib import Path
+
+from model import GRASP_CLASSES
+
+IMAGE_EXTENSIONS = {".jpg", ".jpeg", ".png"}
+
+DATA_ROOT = Path("data/vision")
+
+GRASP_CLASS_TO_INDEX = {name: i for i, name in enumerate(GRASP_CLASSES)}
+
+
+def list_images(root: Path) -> list[tuple[Path, int, str]]:
+    """Return a list of all samples.
+
+    Sample: Image path, number of the class, name of the object."""
+
+    samples = []
+
+    for class_folder in sorted(root.iterdir()):
+        if not class_folder.is_dir():
+            continue
+
+        label = GRASP_CLASS_TO_INDEX[class_folder.name]
+
+        for object_folder in sorted(class_folder.iterdir()):
+            if object_folder.is_dir():
+                continue
+
+            for file in sorted(object_folder.iterdir()):
+                if file.suffix.lower() not in IMAGE_EXTENSIONS:
+                    continue
+
+                samples.append((file, label, object_folder.name))
+
+    return samples
+
+
+if __name__ == "__main__":
+    samples = list_images(DATA_ROOT)
+    print(f"Number of images: {len(samples)}")
+    for sample in samples[:3]:
+        print(sample)
