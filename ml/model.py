@@ -1,7 +1,7 @@
 """Grasp classifier: pretrained torchvision backbones with a new 4-class head."""
 
+from torch import nn
 from torchvision import models
-import torch.nn as nn
 
 # Grasp classes based on Došen et al. 2010 (see docs/references.md).
 # Output order of the classifier. Dataset folders, confusion matrices and the
