@@ -4,7 +4,7 @@ from pathlib import Path
 
 import pytest
 
-from dataset import list_images
+from dataset import Sample, list_images
 
 
 def make_images(root: Path, *relative_paths: str) -> None:
@@ -21,8 +21,8 @@ def test_returns_path_label_and_object_for_each_image(tmp_path):
     samples = list_images(tmp_path)
 
     assert samples == [
-        (tmp_path / "lateral/key/001.jpg", 1, "key"),
-        (tmp_path / "palmar/mug/001.jpg", 0, "mug"),
+        Sample(path=tmp_path / "lateral/key/001.jpg", label=1, object_name="key"),
+        Sample(path=tmp_path / "palmar/mug/001.jpg", label=0, object_name="mug"),
     ]
 
 
@@ -31,7 +31,9 @@ def test_non_image_files_are_skipped_and_uppercase_jpg_is_included(tmp_path):
 
     samples = list_images(tmp_path)
 
-    assert samples == [(tmp_path / "palmar/mug/001.JPG", 0, "mug")]
+    assert samples == [
+        Sample(path=tmp_path / "palmar/mug/001.JPG", label=0, object_name="mug")
+    ]
 
 
 def test_unknown_class_folder_raises_value_error(tmp_path):
@@ -49,4 +51,6 @@ def test_empty_class_folder_gives_no_samples_and_does_not_crash(tmp_path):
 
     samples = list_images(tmp_path)
 
-    assert samples == [(tmp_path / "palmar/mug/001.jpg", 0, "mug")]
+    assert samples == [
+        Sample(path=tmp_path / "palmar/mug/001.jpg", label=0, object_name="mug")
+    ]
