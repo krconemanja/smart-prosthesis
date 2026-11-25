@@ -5,51 +5,45 @@ import pytest
 from dataset import list_images
 
 
-def test_returns_path_label_and_object_for_each_image(tmp_path):
-    mug_folder = tmp_path / "palmar" / "mug"
-    mug_folder.mkdir(parents=True)
-    (mug_folder / "001.jpg").touch()
+def make_images(tmp_path, *relative_paths):
+    for path in relative_paths:
+        file = tmp_path / path
+        file.parent.mkdir(parents=True, exist_ok=True)
+        file.touch()
 
-    key_folder = tmp_path / "lateral" / "key"
-    key_folder.mkdir(parents=True)
-    (key_folder / "001.jpg").touch()
+
+def test_returns_path_label_and_object_for_each_image(tmp_path):
+    make_images(tmp_path, "palmar/mug/001.jpg", "lateral/key/001.jpg")
 
     samples = list_images(tmp_path)
 
     assert samples == [
-        (tmp_path / "lateral" / "key" / "001.jpg", 1, "key"),
-        (tmp_path / "palmar" / "mug" / "001.jpg", 0, "mug"),
+        (tmp_path / "lateral/key/001.jpg", 1, "key"),
+        (tmp_path / "palmar/mug/001.jpg", 0, "mug"),
     ]
 
 
 def test_non_image_files_are_skipped_and_uppercase_jpg_is_included(tmp_path):
-    folder = tmp_path / "palmar" / "mug"
-    folder.mkdir(parents=True)
-    (folder / "001.JPG").touch()
-    (folder / "not_image.txt").touch()
+    make_images(tmp_path, "palmar/mug/001.JPG", "palmar/mug/not_image.txt")
 
     samples = list_images(tmp_path)
 
-    assert samples == [(folder / "001.JPG", 0, "mug")]
+    assert samples == [(tmp_path / "palmar/mug/001.JPG", 0, "mug")]
 
 
 def test_unknown_class_folder_raises_value_error(tmp_path):
-    folder = tmp_path / "tri-digit" / "lipstick"
-    folder.mkdir(parents=True)
-    (folder / "001.jpg").touch()
+    make_images(tmp_path, "tri-digit/lipstick/001.jpg")
 
     with pytest.raises(ValueError, match="tri-digit"):
         list_images(tmp_path)
 
 
 def test_empty_class_folder_gives_no_samples_and_does_not_crash(tmp_path):
-    mug_folder = tmp_path / "palmar" / "mug"
-    mug_folder.mkdir(parents=True)
-    (mug_folder / "001.jpg").touch()
+    make_images(tmp_path, "palmar/mug/001.jpg")
 
     empty_folder = tmp_path / "lateral"
     empty_folder.mkdir()
 
     samples = list_images(tmp_path)
 
-    assert samples == [(mug_folder / "001.jpg", 0, "mug")]
+    assert samples == [(tmp_path / "palmar/mug/001.jpg", 0, "mug")]
