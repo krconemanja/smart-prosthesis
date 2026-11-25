@@ -1,4 +1,4 @@
-"""Docstring"""
+"""Find the grasp dataset images on disk and label them by class folder."""
 
 from pathlib import Path
 
