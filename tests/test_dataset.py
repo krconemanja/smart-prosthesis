@@ -1,13 +1,16 @@
 """Tests for ml/dataset.py."""
 
+from pathlib import Path
+
 import pytest
 
 from dataset import list_images
 
 
-def make_images(tmp_path, *relative_paths):
-    for path in relative_paths:
-        file = tmp_path / path
+def make_images(root: Path, *relative_paths: str) -> None:
+    """Create empty files at the given paths under root."""
+    for relative_path in relative_paths:
+        file = root / relative_path
         file.parent.mkdir(parents=True, exist_ok=True)
         file.touch()
 
