@@ -1,3 +1,5 @@
+"""Docstring"""
+
 from pathlib import Path
 
 from model import GRASP_CLASSES
@@ -12,14 +14,19 @@ GRASP_CLASS_TO_INDEX = {name: i for i, name in enumerate(GRASP_CLASSES)}
 def list_images(root: Path) -> list[tuple[Path, int, str]]:
     """Return a list of all samples.
 
-    Each sample is (image path, class index, object name)
+    Each sample is (image path, class index, object name).
     """
-
     samples = []
 
     for class_folder in sorted(root.iterdir()):
         if not class_folder.is_dir():
             continue
+
+        if class_folder.name not in GRASP_CLASS_TO_INDEX:
+            raise ValueError(
+                f"Unknown class folder {class_folder.name!r} in {root}. "
+                f"Expected one of {GRASP_CLASSES}"
+            )
 
         label = GRASP_CLASS_TO_INDEX[class_folder.name]
 
