@@ -1,7 +1,7 @@
 """Grasp classifier: pretrained torchvision backbones with a new 4-class head."""
 
+from torch import nn
 from torchvision import models
-import torch.nn as nn
 
 # Grasp classes based on Došen et al. 2010 (see docs/references.md).
 # Output order of the classifier. Dataset folders, confusion matrices and the
@@ -12,17 +12,15 @@ GRASP_CLASSES = ["palmar", "lateral", "tri_digit", "bi_digit"]
 # Adding a model here makes it available to build_model() by name.
 BACKBONES = {
     "mobilenet_v3_small": (
-        models.mobilenet_v3_small, models.MobileNet_V3_Small_Weights.DEFAULT
+        models.mobilenet_v3_small,
+        models.MobileNet_V3_Small_Weights.DEFAULT,
     ),
     "mobilenet_v3_large": (
-        models.mobilenet_v3_large, models.MobileNet_V3_Large_Weights.DEFAULT
+        models.mobilenet_v3_large,
+        models.MobileNet_V3_Large_Weights.DEFAULT,
     ),
-    "efficientnet_b0": (
-        models.efficientnet_b0, models.EfficientNet_B0_Weights.DEFAULT
-    ),
-    "resnet18": (
-        models.resnet18, models.ResNet18_Weights.DEFAULT
-    ),
+    "efficientnet_b0": (models.efficientnet_b0, models.EfficientNet_B0_Weights.DEFAULT),
+    "resnet18": (models.resnet18, models.ResNet18_Weights.DEFAULT),
 }
 
 

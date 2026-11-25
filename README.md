@@ -10,7 +10,7 @@ Vision is planned as monocular grasp classification only (four classes: palmar, 
 
 ## Status
 
-Early development. The grasp-classifier model setup (`ml/model.py`) is in place and tested; training code is not written yet. Next step: collecting the vision dataset with a phone camera.
+Early development. The grasp-classifier model setup (`ml/model.py`) and the dataset listing (`ml/dataset.py`, which finds and labels the phone photos) are in place and tested. A pilot set of phone photos is being collected; training code is not written yet. Next step: splitting the dataset into training, validation and test sets by object.
 
 ## Setup
 
@@ -35,11 +35,13 @@ The development machine and toolchain are described in [docs/environment.md](doc
 ## Repository layout
 
 ```
-docs/            environment, references, devlog, design decision records (adr/)
-ml/              vision grasp classifier: model definition and fine-tuning script
-tests/           pytest tests for ml/
-pytest.ini       pytest configuration
-requirements.txt pinned Python dependencies
+docs/               environment, references, devlog, design decision records (adr/)
+ml/                 vision grasp classifier: model definition, dataset listing and fine-tuning script
+tests/              pytest tests for ml/
+pytest.ini          pytest configuration
+ruff.toml           Ruff linter and formatter configuration
+pyrightconfig.json  editor (Pylance/Pyright) import paths
+requirements.txt    pinned Python dependencies
 ```
 
 Recorded data lives in `data/` and is not committed. More directories (ROS 2 packages, firmware, hardware files) will be added as the project grows. Design decisions are recorded in [docs/adr/](docs/adr/).

@@ -1,0 +1,5 @@
+# Ruff linter and formatter settings: https://docs.astral.sh/ruff/configuration/
+
+# Folders with the project's own modules, so imports from them are sorted as
+# first-party (tests import them as e.g. "from dataset import list_images").
+src = ["ml"]
