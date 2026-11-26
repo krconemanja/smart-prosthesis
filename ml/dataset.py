@@ -102,9 +102,8 @@ def split_by_object(
         test_objects = objects_list[n_val : n_val + n_test]
 
         for sample in samples:
-            if (
-                sample.label != label
-            ):  # Don't take same object name from different class.
+            # Don't take same object name from different class.
+            if sample.label != label:
                 continue
 
             if sample.object_name in val_objects:
