@@ -4,7 +4,7 @@ from pathlib import Path
 
 import pytest
 
-from dataset import Sample, list_images
+from dataset import Sample, list_images, split_by_object
 
 
 def make_images(root: Path, *relative_paths: str) -> None:
@@ -13,6 +13,21 @@ def make_images(root: Path, *relative_paths: str) -> None:
         file = root / relative_path
         file.parent.mkdir(parents=True, exist_ok=True)
         file.touch()
+
+
+def make_samples(
+    objects: list[tuple[int, str]], images_per_object: int = 3
+) -> list[Sample]:
+    """Create samples in memory: images_per_object for each (label, object_name)."""
+    return [
+        Sample(
+            path=Path(f"{label}/{object_name}/{i:03}.jpg"),
+            label=label,
+            object_name=object_name,
+        )
+        for label, object_name in objects
+        for i in range(images_per_object)
+    ]
 
 
 def test_returns_path_label_and_object_for_each_image(tmp_path):
