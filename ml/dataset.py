@@ -68,7 +68,9 @@ def split_by_object(
 ) -> tuple[list[Sample], list[Sample], list[Sample]]:
     """Split samples by object - no data leakage.
 
-    Stratified split. Return (train, val, test)."""
+    Stratified split: the objects of each class are split separately, so an
+    object is identified by its class and name together. Return (train, val, test).
+    """
 
     train = []
     val = []
@@ -77,14 +79,15 @@ def split_by_object(
     rng = random.Random(seed)
 
     for class_name in GRASP_CLASSES:
+        label = GRASP_CLASS_TO_INDEX[class_name]
+
         objects = set()
 
         for sample in samples:
-            if sample.label != GRASP_CLASS_TO_INDEX[class_name]:
+            if sample.label != label:
                 continue
 
-            object_name = sample.object_name
-            objects.add(object_name)
+            objects.add(sample.object_name)
 
         objects_list = sorted(objects)
 
@@ -97,22 +100,19 @@ def split_by_object(
 
         val_objects = objects_list[:n_val]
         test_objects = objects_list[n_val : n_val + n_test]
-        train_objects = objects_list[n_val + n_test :]
 
         for sample in samples:
-            if sample.object_name not in val_objects:
+            if (
+                sample.label != label
+            ):  # Don't take same object name from different class.
                 continue
-            val.append(sample)
 
-        for sample in samples:
-            if sample.object_name not in test_objects:
-                continue
-            test.append(sample)
-
-        for sample in samples:
-            if sample.object_name not in train_objects:
-                continue
-            train.append(sample)
+            if sample.object_name in val_objects:
+                val.append(sample)
+            elif sample.object_name in test_objects:
+                test.append(sample)
+            else:
+                train.append(sample)
 
     return (train, val, test)
 
@@ -126,6 +126,6 @@ if __name__ == "__main__":
     (train, val, test) = split_by_object(samples, 0.4, 0.4)
     print(f"train: {len(train)}, val: {len(val)}, test: {len(test)}")
 
-    for string, set in [("train: ", train), ("val: ", val), ("test: ", test)]:
-        objects = sorted({sample.object_name for sample in set})
+    for string, set_name in [("train: ", train), ("val: ", val), ("test: ", test)]:
+        objects = sorted({sample.object_name for sample in set_name})
         print(string, objects)
