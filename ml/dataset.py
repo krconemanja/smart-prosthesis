@@ -1,5 +1,6 @@
 """Find the grasp dataset images on disk and label them by class folder."""
 
+import random
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -59,8 +60,72 @@ def list_images(root: Path) -> list[Sample]:
     return samples
 
 
+def split_by_object(
+    samples: list[Sample],
+    val_fraction: float = 0.15,
+    test_fraction: float = 0.15,
+    seed: int = 0,
+) -> tuple[list[Sample], list[Sample], list[Sample]]:
+    """Split samples by object - no data leakage.
+
+    Stratified split. Return (train, val, test)."""
+
+    train = []
+    val = []
+    test = []
+
+    rng = random.Random(seed)
+
+    for class_name in GRASP_CLASSES:
+        objects = set()
+
+        for sample in samples:
+            if sample.label != GRASP_CLASS_TO_INDEX[class_name]:
+                continue
+
+            object_name = sample.object_name
+            objects.add(object_name)
+
+        objects_list = sorted(objects)
+
+        rng.shuffle(objects_list)
+
+        n_objects = len(objects_list)
+
+        n_val = round(n_objects * val_fraction)
+        n_test = round(n_objects * test_fraction)
+
+        val_objects = objects_list[:n_val]
+        test_objects = objects_list[n_val : n_val + n_test]
+        train_objects = objects_list[n_val + n_test :]
+
+        for sample in samples:
+            if sample.object_name not in val_objects:
+                continue
+            val.append(sample)
+
+        for sample in samples:
+            if sample.object_name not in test_objects:
+                continue
+            test.append(sample)
+
+        for sample in samples:
+            if sample.object_name not in train_objects:
+                continue
+            train.append(sample)
+
+    return (train, val, test)
+
+
 if __name__ == "__main__":
     samples = list_images(DATA_ROOT)
     print(f"Number of images: {len(samples)}")
     for sample in samples[:3]:
         print(sample)
+
+    (train, val, test) = split_by_object(samples, 0.4, 0.4)
+    print(f"train: {len(train)}, val: {len(val)}, test: {len(test)}")
+
+    for string, set in [("train: ", train), ("val: ", val), ("test: ", test)]:
+        objects = sorted({sample.object_name for sample in set})
+        print(string, objects)
