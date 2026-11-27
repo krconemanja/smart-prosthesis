@@ -76,7 +76,7 @@ def test_no_object_is_in_multiple_splits():
         [(0, "mug"), (0, "cup"), (0, "glass"), (1, "key"), (1, "card"), (1, "badge")]
     )
 
-    (train, val, test) = split_by_object(samples, 0.35, 0.35)
+    (train, val, test) = split_by_object(samples, val_fraction=0.35, test_fraction=0.35)
 
     train_objects = {(s.label, s.object_name) for s in train}
     val_objects = {(s.label, s.object_name) for s in val}
@@ -94,7 +94,27 @@ def test_same_seed_gives_same_split(seed):
         [(0, "mug"), (0, "cup"), (0, "glass"), (1, "key"), (1, "card"), (1, "badge")]
     )
 
-    split_1 = split_by_object(samples, 0.35, 0.35, seed=seed)
-    split_2 = split_by_object(samples, 0.35, 0.35, seed=seed)
+    split_1 = split_by_object(samples, val_fraction=0.35, test_fraction=0.35, seed=seed)
+    split_2 = split_by_object(samples, val_fraction=0.35, test_fraction=0.35, seed=seed)
 
     assert split_1 == split_2
+
+
+def test_same_object_name_in_different_classes_not_treated_as_same_object():
+    samples = make_samples(
+        [(0, "mug"), (0, "cup"), (0, "glass"), (1, "key"), (1, "cup"), (1, "glass")]
+    )
+
+    (train, val, test) = split_by_object(
+        samples=samples, val_fraction=0.35, test_fraction=0.35
+    )
+
+    train_objects = {(s.label, s.object_name) for s in train}
+    val_objects = {(s.label, s.object_name) for s in val}
+    test_objects = {(s.label, s.object_name) for s in test}
+
+    assert len(train) + len(val) + len(test) == len(samples)
+    assert train_objects and val_objects and test_objects
+    assert train_objects.isdisjoint(val_objects)
+    assert train_objects.isdisjoint(test_objects)
+    assert val_objects.isdisjoint(test_objects)
