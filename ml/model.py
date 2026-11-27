@@ -1,5 +1,7 @@
 """Grasp classifier: pretrained torchvision backbones with a new 4-class head."""
 
+from collections.abc import Callable
+
 from torch import nn
 from torchvision import models
 
@@ -24,7 +26,9 @@ BACKBONES = {
 }
 
 
-def build_model(model_name, num_classes=len(GRASP_CLASSES), freeze_backbone=True):
+def build_model(
+    model_name: str, num_classes: int = len(GRASP_CLASSES), freeze_backbone: bool = True
+) -> tuple[nn.Module, Callable]:
     """Load a pretrained backbone and replace its last layer with a new head.
 
     Returns (model, preprocess). preprocess is the resize/crop/normalize
