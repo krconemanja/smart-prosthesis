@@ -3,8 +3,10 @@
 from pathlib import Path
 
 import pytest
+from PIL import Image
+from torchvision import transforms
 
-from dataset import Sample, list_images, split_by_object
+from dataset import GraspDataset, Sample, list_images, split_by_object
 
 
 def make_images(root: Path, *relative_paths: str) -> None:
@@ -118,3 +120,17 @@ def test_same_object_name_in_different_classes_not_treated_as_same_object():
     assert train_objects.isdisjoint(val_objects)
     assert train_objects.isdisjoint(test_objects)
     assert val_objects.isdisjoint(test_objects)
+
+
+def test_grasp_dataset_class_returns_transformed_image_and_label(tmp_path):
+    image_path = tmp_path / "001.JPG"
+    samples = [Sample(path=image_path, label=3, object_name="mug")]
+    Image.new("RGB", (20, 30)).save(image_path)  # PIL format (width, height)
+
+    to_tensor = transforms.ToTensor()
+
+    grasp_dataset = GraspDataset(samples=samples, transform=to_tensor)
+    (image, label) = grasp_dataset[0]
+
+    assert image.shape == (3, 30, 20)  # tensor format (channels, height, width)
+    assert label == 3

@@ -1,10 +1,15 @@
 """Find the grasp dataset images on disk and label them by class folder."""
 
 import random
+from collections.abc import Callable
 from dataclasses import dataclass
 from pathlib import Path
 
-from model import GRASP_CLASSES
+import torch
+from PIL import Image
+from torch.utils.data import Dataset
+
+from model import GRASP_CLASSES, build_model
 
 IMAGE_EXTENSIONS = {".jpg", ".jpeg", ".png"}
 
@@ -22,6 +27,25 @@ class Sample:
     path: Path
     label: int
     object_name: str
+
+
+class GraspDataset(Dataset):
+    """Allows getting an image from a split.
+
+    Returns (image tensor, class label) for the required
+    sample, with transform applied.
+    """
+
+    def __init__(self, samples: list[Sample], transform: Callable) -> None:
+        self.samples = samples
+        self.transform = transform
+
+    def __len__(self) -> int:
+        return len(self.samples)
+
+    def __getitem__(self, i: int) -> tuple[torch.Tensor, int]:
+        image = Image.open(self.samples[i].path).convert("RGB")
+        return self.transform(image), self.samples[i].label
 
 
 def list_images(root: Path) -> list[Sample]:
@@ -128,3 +152,11 @@ if __name__ == "__main__":
     for string, set_name in [("train: ", train), ("val: ", val), ("test: ", test)]:
         objects = sorted({sample.object_name for sample in set_name})
         print(string, objects)
+
+    _, preprocess = build_model("mobilenet_v3_small")
+
+    grasp_dataset = GraspDataset(samples=samples, transform=preprocess)
+    print(f"Number of samples: {len(grasp_dataset)}")
+    (image, label) = grasp_dataset[0]
+    print(f"Image shape: {image.shape}")
+    print(f"Image label: {label}")
