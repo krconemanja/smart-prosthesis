@@ -16,11 +16,15 @@ Early development. The grasp-classifier model setup (`ml/model.py`) and the data
 
 Developed on Ubuntu 26.04 with Python 3.14; other Python versions are untested.
 
+From the repository root:
+
 ```bash
 python3 -m venv .venv
 source .venv/bin/activate
 pip install -r requirements.txt
 ```
+
+This installs the pinned dependencies and the project itself in editable mode (`-e .`), so `ml` can be imported from anywhere (`from ml.model import build_model`) and changes to the code apply without reinstalling.
 
 Run the tests from the repository root:
 
