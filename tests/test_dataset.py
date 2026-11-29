@@ -3,10 +3,18 @@
 from pathlib import Path
 
 import pytest
+import torch
 from PIL import Image
 from torchvision import transforms
+from torchvision.models import MobileNet_V3_Small_Weights
 
-from dataset import GraspDataset, Sample, list_images, split_by_object
+from dataset import (
+    GraspDataset,
+    Sample,
+    build_train_transform,
+    list_images,
+    split_by_object,
+)
 
 
 def make_images(root: Path, *relative_paths: str) -> None:
@@ -124,8 +132,8 @@ def test_same_object_name_in_different_classes_not_treated_as_same_object():
 
 def test_grasp_dataset_class_returns_transformed_image_and_label(tmp_path):
     image_path = tmp_path / "001.JPG"
-    samples = [Sample(path=image_path, label=3, object_name="mug")]
     Image.new("RGB", (20, 30)).save(image_path)  # PIL format (width, height)
+    samples = [Sample(path=image_path, label=3, object_name="mug")]
 
     to_tensor = transforms.ToTensor()
 
@@ -134,3 +142,14 @@ def test_grasp_dataset_class_returns_transformed_image_and_label(tmp_path):
 
     assert image.shape == (3, 30, 20)  # tensor format (channels, height, width)
     assert label == 3
+
+
+def test_train_transform_outputs_float_tensor_of_model_input_size():
+    preprocess = MobileNet_V3_Small_Weights.DEFAULT.transforms()
+    augment = build_train_transform(preprocess)
+    image = Image.new("RGB", (20, 30))
+
+    aug_image = augment(image)
+
+    assert aug_image.shape == (3, 224, 224)
+    assert aug_image.dtype == torch.float32

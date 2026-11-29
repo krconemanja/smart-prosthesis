@@ -1,9 +1,10 @@
 """Grasp classifier: pretrained torchvision backbones with a new 4-class head."""
 
-from collections.abc import Callable
-
 from torch import nn
 from torchvision import models
+
+# If Pytorch updates, this might change, so if there is an ImportError, check this first.
+from torchvision.transforms._presets import ImageClassification
 
 # Grasp classes based on Došen et al. 2010 (see docs/references.md).
 # Output order of the classifier. Dataset folders, confusion matrices and the
@@ -28,7 +29,7 @@ BACKBONES = {
 
 def build_model(
     model_name: str, num_classes: int = len(GRASP_CLASSES), freeze_backbone: bool = True
-) -> tuple[nn.Module, Callable]:
+) -> tuple[nn.Module, ImageClassification]:
     """Load a pretrained backbone and replace its last layer with a new head.
 
     Returns (model, preprocess). preprocess is the resize/crop/normalize

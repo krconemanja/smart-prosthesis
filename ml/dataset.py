@@ -8,8 +8,11 @@ from pathlib import Path
 import torch
 from PIL import Image
 from torch.utils.data import Dataset
+from torchvision.transforms import v2
+from torchvision.utils import save_image
 
-from model import GRASP_CLASSES, build_model
+# ImageClassification imported through model rather than directly to simplify debugging in case of a PyTorch update
+from model import GRASP_CLASSES, ImageClassification, build_model
 
 IMAGE_EXTENSIONS = {".jpg", ".jpeg", ".png"}
 
@@ -140,6 +143,22 @@ def split_by_object(
     return (train, val, test)
 
 
+def build_train_transform(preprocess: ImageClassification) -> Callable:
+    """Return the augmentation pipeline for the train split."""
+
+    return v2.Compose(
+        [
+            # lower scale minimum = more zoomed in; tune on val
+            v2.RandomResizedCrop(size=preprocess.crop_size, scale=(0.6, 1.0)),
+            v2.RandomHorizontalFlip(p=0.5),
+            v2.ColorJitter(brightness=0.2, contrast=0.2),
+            v2.ToImage(),
+            v2.ToDtype(torch.float32, scale=True),
+            v2.Normalize(mean=preprocess.mean, std=preprocess.std),
+        ]
+    )
+
+
 if __name__ == "__main__":
     samples = list_images(DATA_ROOT)
     print(f"Number of images: {len(samples)}")
@@ -157,6 +176,29 @@ if __name__ == "__main__":
 
     grasp_dataset = GraspDataset(samples=samples, transform=preprocess)
     print(f"Number of samples: {len(grasp_dataset)}")
-    (image, label) = grasp_dataset[0]
+    image, label = grasp_dataset[0]
     print(f"Image shape: {image.shape}")
     print(f"Image label: {label}")
+
+    train_augmentation = build_train_transform(preprocess=preprocess)
+    train_dataset = GraspDataset(samples=samples, transform=train_augmentation)
+
+    augmented_image_1, label_1 = train_dataset[1]
+    augmented_image_2, label_2 = train_dataset[2]
+
+    print(f"Augmented first image shape: {augmented_image_1.shape}")
+    print(f"Augmented first image label: {label_1}")
+    print(f"Augmented second image shape: {augmented_image_2.shape}")
+    print(f"Augmented second image label: {label_2}")
+
+    mean = torch.tensor(preprocess.mean).view(3, 1, 1)
+    std = torch.tensor(preprocess.std).view(3, 1, 1)
+    folder = Path("/tmp/augmented_images_preview")
+    folder.mkdir(exist_ok=True)
+
+    for i in range(30):
+        aug_image, _ = train_dataset[i + 100]
+
+        viewable = (aug_image * std + mean).clamp(0, 1)
+
+        save_image(viewable, folder / f"aug_{i}.png")
