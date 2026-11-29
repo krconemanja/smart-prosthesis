@@ -3,7 +3,7 @@
 import pytest
 import torch
 
-from model import BACKBONES, GRASP_CLASSES, build_model
+from ml.model import BACKBONES, GRASP_CLASSES, build_model
 
 
 @pytest.mark.parametrize("model_name", list(BACKBONES))

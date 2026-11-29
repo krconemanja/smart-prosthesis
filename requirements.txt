@@ -12,3 +12,7 @@ pandas==3.0.6
 matplotlib==3.11.2
 PyYAML==6.0.3
 pytest==9.2.0
+
+# This project's own code (ml/), installed in editable mode so edits apply
+# without reinstalling. Run pip from the repository root.
+-e .

@@ -2,6 +2,7 @@
 .venv/
 __pycache__/
 *.pyc
+*.egg-info/
 
 # Recorded data and captures (large; back up separately)
 /data/
