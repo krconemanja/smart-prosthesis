@@ -8,7 +8,7 @@ from PIL import Image
 from torchvision import transforms
 from torchvision.models import MobileNet_V3_Small_Weights
 
-from dataset import (
+from ml.dataset import (
     GraspDataset,
     Sample,
     build_train_transform,

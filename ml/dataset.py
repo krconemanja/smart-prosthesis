@@ -12,7 +12,7 @@ from torchvision.transforms import v2
 from torchvision.utils import save_image
 
 # ImageClassification imported through model rather than directly to simplify debugging in case of a PyTorch update
-from model import GRASP_CLASSES, ImageClassification, build_model
+from ml.model import GRASP_CLASSES, ImageClassification, build_model
 
 IMAGE_EXTENSIONS = {".jpg", ".jpeg", ".png"}
 
