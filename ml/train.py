@@ -1,5 +1,7 @@
 """Fine-tune a grasp classifier on the phone dataset. Work in progress."""
 
+import torch
+from torch import nn
 from torch.utils.data import DataLoader
 
 from ml.dataset import (
@@ -10,6 +12,36 @@ from ml.dataset import (
     split_by_object,
 )
 from ml.model import build_model
+
+
+def train_one_epoch(model, loader, loss_fn, optimizer, device) -> float:
+    model.train()
+
+    total_loss = 0.0
+    images_count = 0
+
+    for images, labels in loader:
+        images = images.to(device)
+        labels = labels.to(device)
+
+        # Forward pass
+        logits = model(images)
+
+        # Loss function
+        loss = loss_fn(logits, labels)
+
+        # Backward pass
+        optimizer.zero_grad()
+        loss.backward()
+        optimizer.step()
+
+        total_loss += loss.item() * len(images)
+        images_count += len(images)
+
+    return total_loss / images_count
+
+
+def evaluate(model, loader, device): ...
 
 
 def main() -> None:
@@ -32,16 +64,25 @@ def main() -> None:
     val_loader = DataLoader(dataset=val_dataset, batch_size=16, shuffle=False)
     test_loader = DataLoader(dataset=test_dataset, batch_size=16, shuffle=False)
 
-    batch_1_images, batch_1_labels = next(iter(train_loader))
-    print(batch_1_images.shape)
-    print(batch_1_labels.shape)
-    print(f"Batches in train: {len(train_loader)}")
-    print(f"Batches in val: {len(val_loader)}")
-    print(f"Batches in test: {len(test_loader)}")
+    if torch.cuda.is_available():
+        device = "cuda"
+    else:
+        device = "cpu"
 
-    print(f"Images in train: {len(train_dataset)}")
-    print(f"Images in val: {len(val_dataset)}")
-    print(f"Images in test: {len(test_dataset)}")
+    model.to(device)
+    loss_fn = nn.CrossEntropyLoss()
+    parameters = [p for p in model.parameters() if p.requires_grad]
+    optimizer = torch.optim.AdamW(params=parameters, lr=1e-3)
+
+    for i in range(5):
+        train_loss = train_one_epoch(
+            model=model,
+            loader=train_loader,
+            loss_fn=loss_fn,
+            optimizer=optimizer,
+            device=device,
+        )
+        print(f"Epoch {i + 1}   |   Loss: {train_loss:.3f}")
 
 
 if __name__ == "__main__":
