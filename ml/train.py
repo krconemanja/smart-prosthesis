@@ -41,7 +41,28 @@ def train_one_epoch(model, loader, loss_fn, optimizer, device) -> float:
     return total_loss / images_count
 
 
-def evaluate(model, loader, device): ...
+def evaluate(model, loader, device) -> float:
+    model.eval()
+
+    correct_predictions = 0
+    image_count = 0
+
+    with torch.no_grad():
+        for images, labels in loader:
+            images = images.to(device)
+            labels = labels.to(device)
+
+            logits = model(images)
+
+            predictions = logits.argmax(dim=1)
+
+            is_correct = predictions == labels
+
+            correct_predictions += is_correct.sum().item()
+
+            image_count += len(images)
+
+    return correct_predictions / image_count
 
 
 def main() -> None:
@@ -74,6 +95,7 @@ def main() -> None:
     parameters = [p for p in model.parameters() if p.requires_grad]
     optimizer = torch.optim.AdamW(params=parameters, lr=1e-3)
 
+    # Epoch loop
     for i in range(5):
         train_loss = train_one_epoch(
             model=model,
@@ -82,7 +104,11 @@ def main() -> None:
             optimizer=optimizer,
             device=device,
         )
-        print(f"Epoch {i + 1}   |   Loss: {train_loss:.3f}")
+        val_accuracy = evaluate(model=model, loader=val_loader, device=device)
+
+        print(
+            f"Epoch {i + 1}   |   Training loss: {train_loss:.3f}   |    Val accuracy: {val_accuracy * 100:.1f}%"
+        )
 
 
 if __name__ == "__main__":
