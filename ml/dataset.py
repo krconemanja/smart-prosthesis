@@ -1,4 +1,9 @@
-"""Find the grasp dataset images on disk and label them by class folder."""
+"""Load the grasp image dataset for training.
+
+Lists and labels the images on disk, splits them by object into
+train/val/test, wraps a split as a torch Dataset, and builds the
+augmentation used for training.
+"""
 
 import random
 from collections.abc import Callable
@@ -25,7 +30,7 @@ GRASP_CLASS_TO_INDEX = {name: i for i, name in enumerate(GRASP_CLASSES)}
 
 @dataclass(frozen=True)
 class Sample:
-    """A Sample is one labelled image of the dataset."""
+    """One labelled image: its path, class index and object name."""
 
     path: Path
     label: int
@@ -33,10 +38,10 @@ class Sample:
 
 
 class GraspDataset(Dataset):
-    """Allows getting an image from a split.
+    """Torch Dataset over a list of samples.
 
-    Returns (image tensor, class label) for the required
-    sample, with transform applied.
+    Returns (image tensor, class index) for a sample, with the transform
+    applied to the image.
     """
 
     def __init__(self, samples: list[Sample], transform: Callable) -> None:
@@ -52,12 +57,16 @@ class GraspDataset(Dataset):
 
 
 def list_images(root: Path) -> list[Sample]:
-    """Return a list of all samples, sorted by
-    class folder, object folder and file name.
+    """Return every image under root as a labelled sample.
+
+    Expects the layout root/<class>/<object>/<image files>, where <class>
+    is one of GRASP_CLASSES. Non-image files are skipped. Samples are
+    sorted by class folder, object folder and file name.
 
     Raises:
-        ValueError: If class folder name unknown.
+        ValueError: If a class folder name is not in GRASP_CLASSES.
     """
+
     samples = []
 
     for class_folder in sorted(root.iterdir()):
@@ -93,10 +102,14 @@ def split_by_object(
     test_fraction: float = 0.15,
     seed: int = 0,
 ) -> tuple[list[Sample], list[Sample], list[Sample]]:
-    """Split samples by object - no data leakage.
+    """Split samples into (train, val, test) by object, without data leakage.
 
-    Stratified split: the objects of each class are split separately, so an
-    object is identified by its class and name together. Return (train, val, test).
+    All images of an object end up in the same split. The split is
+    stratified: the objects of each class are split separately, and an
+    object is identified by its class and name together.
+
+    The fractions are of objects per class, not of images, and are
+    rounded, so a class with few objects can get no val or test objects.
     """
 
     train = []
@@ -144,7 +157,11 @@ def split_by_object(
 
 
 def build_train_transform(preprocess: ImageClassification) -> Callable:
-    """Return the augmentation pipeline for the train split."""
+    """Return the augmentation pipeline for the train split.
+
+    Applies random crop, flip and colour changes, then the same tensor
+    conversion and normalization as preprocess.
+    """
 
     return v2.Compose(
         [
