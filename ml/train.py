@@ -27,6 +27,11 @@ from ml.model import BACKBONES, GRASP_CLASSES, build_model
 
 
 def train_one_epoch(model, loader, loss_fn, optimizer, device) -> float:
+    """Train the model for one pass over the loader.
+
+    Returns the average loss per image over the epoch.
+    """
+
     model.train()
 
     total_loss = 0.0
@@ -54,6 +59,12 @@ def train_one_epoch(model, loader, loss_fn, optimizer, device) -> float:
 
 
 def evaluate(model, loader, device) -> float:
+    """Measure classification accuracy without updating the model.
+
+    Runs in eval mode without gradient tracking. Returns the fraction of
+    correctly classified images, from 0 to 1.
+    """
+
     model.eval()
 
     correct_predictions = 0
@@ -78,6 +89,8 @@ def evaluate(model, loader, device) -> float:
 
 
 def parse_args() -> argparse.Namespace:
+    """Read the training settings from the command line."""
+
     parser = argparse.ArgumentParser(
         description="Fine-tune a grasp classifier and save the best checkpoint."
     )
@@ -106,6 +119,8 @@ def parse_args() -> argparse.Namespace:
 
 
 def main() -> None:
+    """Build the data and model, train, and save the best checkpoint."""
+
     args = parse_args()
 
     model, preprocess = build_model(args.model)
