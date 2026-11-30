@@ -8,6 +8,8 @@ A self-built myoelectric prosthetic hand with a wrist-mounted camera. During a r
 
 Vision is planned as monocular grasp classification only (four classes: palmar, lateral, tri-digit, bi-digit), with no depth and no pose estimation. Classifier confidence will be calibrated before fusion, and inference cost on CPU will be reported.
 
+This is a student research prototype, not a medical device. It is not intended for clinical use or for use by people with limb loss.
+
 ## Status
 
 Early development. The vision training pipeline is in place and tested: the model setup (`ml/model.py`), the dataset code (`ml/dataset.py`: listing and labelling the phone photos, splitting by object into training, validation and test sets, and training augmentation) and the fine-tuning script (`ml/train.py`), which trains the classifier head, reports validation accuracy and saves the best checkpoint. The pilot photo set is still too small for meaningful results (five objects, not all classes covered). Next step: collecting the complete dataset.
