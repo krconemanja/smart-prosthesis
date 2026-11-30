@@ -26,13 +26,21 @@ pip install -r requirements.txt
 
 This installs the pinned dependencies and the project itself in editable mode (`-e .`), so `ml` can be imported from anywhere (`from ml.model import build_model`) and changes to the code apply without reinstalling.
 
-Run the tests from the repository root:
+Run the linter, formatter check and tests from the repository root:
 
 ```bash
-pytest -v
+ruff check && ruff format --check && pytest -v
 ```
 
 The first run downloads the pretrained ImageNet weights (~100 MB) to `~/.cache/torch`.
+
+Train the classifier on the photos in `data/vision/<class>/<object>/`:
+
+```bash
+python -m ml.train --epochs 20
+```
+
+The best checkpoint is saved to `ml/models/best_<model>.pt`. `python -m ml.train --help` lists the options.
 
 The development machine and toolchain are described in [docs/environment.md](docs/environment.md).
 
@@ -40,11 +48,11 @@ The development machine and toolchain are described in [docs/environment.md](doc
 
 ```
 docs/               environment, references, devlog, design decision records (adr/)
-ml/                 vision grasp classifier: model definition, dataset listing and fine-tuning script
+ml/                 vision grasp classifier: model, dataset code and training script
+ml/models/          saved checkpoints (not committed)
 tests/              pytest tests for ml/
+pyproject.toml      package definition, so ml/ can be imported from anywhere
 pytest.ini          pytest configuration
-ruff.toml           Ruff linter and formatter configuration
-pyrightconfig.json  editor (Pylance/Pyright) import paths
 requirements.txt    pinned Python dependencies
 ```
 

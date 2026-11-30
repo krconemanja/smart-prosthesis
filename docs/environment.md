@@ -1,13 +1,13 @@
 # Development Environment
 
-Hardware and software used for development, training, and timing measurements. Last updated 2026-10-12.
+Hardware and software used for development, training, and timing measurements. Last updated 2026-11-30.
 
 ## Host
 
 | Item | Specification |
 |---|---|
 | OS | Ubuntu 26.04.1 LTS |
-| Kernel | 7.0.0-38-generic |
+| Kernel | 7.0.0-44-generic |
 | CPU | AMD Ryzen AI 7 350 w/ Radeon 860M (16 threads) |
 | RAM | 30 GiB |
 | GPU | None used; PyTorch CPU build |
@@ -40,3 +40,5 @@ Exact versions are pinned in [`requirements.txt`](../requirements.txt). Setup st
 | pandas | Dataset manifest handling |
 | matplotlib | Figures |
 | PyYAML | Configuration and session metadata |
+| pytest | Tests |
+| ruff | Linting and formatting |
