@@ -1,4 +1,15 @@
-"""Fine-tune a grasp classifier on the phone dataset. Work in progress."""
+"""Fine-tune a pretrained backbone to classify grasp types from images.
+
+Splits the dataset by object into train/val/test, trains only the new
+classification head, and saves the checkpoint with the best validation
+accuracy to ml/models/best_<model>.pt.
+
+Usage:
+    python -m ml.train --epochs 20 --model resnet18
+"""
+
+import argparse
+from pathlib import Path
 
 import torch
 from torch import nn
@@ -12,9 +23,7 @@ from ml.dataset import (
     list_images,
     split_by_object,
 )
-from ml.model import GRASP_CLASSES, build_model
-
-MODEL_NAME = "mobilenet_v3_small"
+from ml.model import BACKBONES, GRASP_CLASSES, build_model
 
 
 def train_one_epoch(model, loader, loss_fn, optimizer, device) -> float:
@@ -68,13 +77,43 @@ def evaluate(model, loader, device) -> float:
     return correct_predictions / image_count
 
 
-def main() -> None:
-    model, preprocess = build_model(MODEL_NAME)
+def parse_args() -> argparse.Namespace:
+    parser = argparse.ArgumentParser(
+        description="Fine-tune a grasp classifier and save the best checkpoint."
+    )
 
-    samples = list_images(DATA_ROOT)
+    parser.add_argument(
+        "--data-root",
+        type=Path,
+        default=DATA_ROOT,
+        help="Where the data lives. Default: %(default)s",
+    )
+    parser.add_argument(
+        "--epochs",
+        type=int,
+        default=5,
+        help="How many epochs in training. Default: %(default)s",
+    )
+    parser.add_argument(
+        "--model",
+        type=str,
+        default="mobilenet_v3_small",
+        help="Which backbone to use. Default: %(default)s",
+        choices=BACKBONES,
+    )
+
+    return parser.parse_args()
+
+
+def main() -> None:
+    args = parse_args()
+
+    model, preprocess = build_model(args.model)
+
+    samples = list_images(args.data_root)
     # TODO: Change val and test fraction to ~0.15 once there
     # are more objects (val/test are empty now at 0.15)
-    train_split, val_split, test_split = split_by_object(
+    train_split, val_split, _ = split_by_object(
         samples=samples, val_fraction=0.4, test_fraction=0.4, seed=0
     )
 
@@ -82,11 +121,9 @@ def main() -> None:
 
     train_dataset = GraspDataset(samples=train_split, transform=train_transform)
     val_dataset = GraspDataset(samples=val_split, transform=preprocess)
-    test_dataset = GraspDataset(samples=test_split, transform=preprocess)
 
     train_loader = DataLoader(dataset=train_dataset, batch_size=16, shuffle=True)
     val_loader = DataLoader(dataset=val_dataset, batch_size=16, shuffle=False)
-    test_loader = DataLoader(dataset=test_dataset, batch_size=16, shuffle=False)
 
     if torch.cuda.is_available():
         device = "cuda"
@@ -101,10 +138,10 @@ def main() -> None:
     # Could also be changed to -1.0 to allow for > in the best
     # val_accuracy check
     best_val_accuracy = 0.0
-    checkpoint_path = REPO_ROOT / "ml" / "models" / "best.pt"
+    checkpoint_path = REPO_ROOT / "ml" / "models" / f"best_{args.model}.pt"
 
     # Epoch loop
-    for i in range(5):
+    for i in range(args.epochs):
         train_loss = train_one_epoch(
             model=model,
             loader=train_loader,
@@ -125,7 +162,7 @@ def main() -> None:
 
             checkpoint = {
                 "model_state": model.state_dict(),
-                "model_name": MODEL_NAME,
+                "model_name": args.model,
                 "classes": GRASP_CLASSES,
                 "epoch": i + 1,
                 "val_accuracy": val_accuracy,
