@@ -6,12 +6,15 @@ from torch.utils.data import DataLoader
 
 from ml.dataset import (
     DATA_ROOT,
+    REPO_ROOT,
     GraspDataset,
     build_train_transform,
     list_images,
     split_by_object,
 )
-from ml.model import build_model
+from ml.model import GRASP_CLASSES, build_model
+
+MODEL_NAME = "mobilenet_v3_small"
 
 
 def train_one_epoch(model, loader, loss_fn, optimizer, device) -> float:
@@ -66,7 +69,7 @@ def evaluate(model, loader, device) -> float:
 
 
 def main() -> None:
-    model, preprocess = build_model("mobilenet_v3_small")
+    model, preprocess = build_model(MODEL_NAME)
 
     samples = list_images(DATA_ROOT)
     # TODO: Change val and test fraction to ~0.15 once there
@@ -95,6 +98,11 @@ def main() -> None:
     parameters = [p for p in model.parameters() if p.requires_grad]
     optimizer = torch.optim.AdamW(params=parameters, lr=1e-3)
 
+    # Could also be changed to -1.0 to allow for > in the best
+    # val_accuracy check
+    best_val_accuracy = 0.0
+    checkpoint_path = REPO_ROOT / "ml" / "models" / "best.pt"
+
     # Epoch loop
     for i in range(5):
         train_loss = train_one_epoch(
@@ -109,6 +117,22 @@ def main() -> None:
         print(
             f"Epoch {i + 1}   |   Training loss: {train_loss:.3f}   |    Val accuracy: {val_accuracy * 100:.1f}%"
         )
+
+        # Could also be changed to > to keep earlier checkpoint if a
+        # tie occurs (only if best_val_accuracy set to -1.0 initially)
+        if val_accuracy >= best_val_accuracy:
+            best_val_accuracy = val_accuracy
+
+            checkpoint = {
+                "model_state": model.state_dict(),
+                "model_name": MODEL_NAME,
+                "classes": GRASP_CLASSES,
+                "epoch": i + 1,
+                "val_accuracy": val_accuracy,
+            }
+            torch.save(checkpoint, checkpoint_path)
+
+            print(f"Saved checkpoint (epoch {i + 1}).")
 
 
 if __name__ == "__main__":
