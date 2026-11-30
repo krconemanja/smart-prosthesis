@@ -10,7 +10,7 @@ Vision is planned as monocular grasp classification only (four classes: palmar, 
 
 ## Status
 
-Early development. The grasp-classifier model setup (`ml/model.py`) and the dataset listing (`ml/dataset.py`, which finds and labels the phone photos) are in place and tested. A pilot set of phone photos is being collected; training code is not written yet. Next step: splitting the dataset into training, validation and test sets by object.
+Early development. The vision training pipeline is in place and tested: the model setup (`ml/model.py`), the dataset code (`ml/dataset.py`: listing and labelling the phone photos, splitting by object into training, validation and test sets, and training augmentation) and the fine-tuning script (`ml/train.py`), which trains the classifier head, reports validation accuracy and saves the best checkpoint. The pilot photo set is still too small for meaningful results (five objects, not all classes covered). Next step: collecting the complete dataset.
 
 ## Setup
 
