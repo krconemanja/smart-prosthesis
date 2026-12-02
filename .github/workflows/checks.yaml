@@ -1,0 +1,41 @@
+# Runs lint, format check and tests on every PR and every push to main.
+name: Checks
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@v7
+
+      - name: Set up Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.14"
+          cache: pip # reuse downloaded pip packages between runs
+
+      # The tests download pretrained ImageNet weights (~100 MB) to
+      # ~/.cache/torch. Keep them between runs; the key changes (and the
+      # weights are re-downloaded) only when requirements.txt changes.
+      - name: Cache pretrained weights
+        uses: actions/cache@v6
+        with:
+          path: ~/.cache/torch
+          key: torch-${{ runner.os }}-${{ hashFiles('requirements.txt') }}
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Lint
+        run: ruff check
+
+      - name: Format check
+        run: ruff format --check
+
+      - name: Tests
+        run: pytest -v
