@@ -1,5 +1,7 @@
 # smart-prosthesis
 
+![Checks](https://github.com/krconemanja/smart-prosthesis/actions/workflows/checks.yaml/badge.svg)
+
 A self-built myoelectric prosthetic hand with a wrist-mounted camera. During a reach, vision will classify the grasp the object affords, while surface EMG (sEMG) supplies the user's intent and force. Three control paradigms will be implemented on the same hardware and compared in a within-subject study with able-bodied participants wearing the hand on a bypass socket:
 
 - **A. Conventional myoelectric:** the user selects the grasp with distinct muscle contractions.
