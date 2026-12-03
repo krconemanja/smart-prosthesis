@@ -130,6 +130,22 @@ def test_same_object_name_in_different_classes_not_treated_as_same_object():
     assert val_objects.isdisjoint(test_objects)
 
 
+def test_class_with_no_data_in_train_raises_value_error():
+    samples = make_samples(
+        [(0, "mug"), (0, "cup"), (1, "key"), (1, "cup"), (1, "glass")]
+    )
+
+    with pytest.raises(ValueError, match="palmar received no training"):
+        split_by_object(samples=samples, val_fraction=0.4, test_fraction=0.4)
+
+
+def test_val_and_test_fraction_summing_to_1_or_more_raises_value_error():
+    samples = make_samples([(0, "mug")])
+
+    with pytest.raises(ValueError, match="val_fraction: 0.6"):
+        split_by_object(samples=samples, val_fraction=0.6, test_fraction=0.4)
+
+
 def test_grasp_dataset_class_returns_transformed_image_and_label(tmp_path):
     image_path = tmp_path / "001.JPG"
     Image.new("RGB", (20, 30)).save(image_path)  # PIL format (width, height)

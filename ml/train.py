@@ -126,10 +126,10 @@ def main() -> None:
     model, preprocess = build_model(args.model)
 
     samples = list_images(args.data_root)
-    # TODO: Change val and test fraction to ~0.15 once there
-    # are more objects (val/test are empty now at 0.15)
+    # Pilot data: test is 0.0 so each 2-object class keeps 1 object for training.
+    # TODO: back to ~0.15/0.15 with the full dataset.
     train_split, val_split, _ = split_by_object(
-        samples=samples, val_fraction=0.4, test_fraction=0.4, seed=0
+        samples=samples, val_fraction=0.4, test_fraction=0.0, seed=0
     )
 
     train_transform = build_train_transform(preprocess=preprocess)
