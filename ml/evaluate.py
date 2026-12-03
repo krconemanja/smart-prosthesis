@@ -82,6 +82,26 @@ def confusion_matrix(
     return matrix
 
 
+def per_class_accuracy(matrix: list[list[int]]) -> list[float | None]:
+    """Return, per class, the fraction of its images that were classified correctly.
+
+    Class accuracy is the diagonal entry in the matrix, corresponding to the class,
+    divided by the sum of the whole row.
+    If no true label from a class present, report the accuracy as None.
+    """
+
+    accuracies = []
+
+    for i, row in enumerate(matrix):
+        if sum(row) != 0:
+            accuracy = row[i] / sum(row)
+            accuracies.append(accuracy)
+        else:
+            accuracies.append(None)
+
+    return accuracies
+
+
 if __name__ == "__main__":
     model, preprocess, checkpoint = load_checkpoint(
         REPO_ROOT / "ml" / "models" / "best_mobilenet_v3_small.pt", "cpu"
@@ -117,3 +137,7 @@ if __name__ == "__main__":
     )
 
     print(f"Confusion matrix: {matrix}")
+
+    per_class_acc = per_class_accuracy(matrix=matrix)
+
+    print(f"Per-class accuracies: {per_class_acc}")
