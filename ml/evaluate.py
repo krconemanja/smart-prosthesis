@@ -8,7 +8,7 @@ from torch import nn
 from torch.utils.data import DataLoader
 
 from ml.dataset import DATA_ROOT, REPO_ROOT, GraspDataset, list_images, split_by_object
-from ml.model import ImageClassification, build_model
+from ml.model import GRASP_CLASSES, ImageClassification, build_model
 
 
 def predict(
@@ -60,6 +60,28 @@ def load_checkpoint(
     return model, preprocess, checkpoint
 
 
+# Hand-written rather than sklearn.metrics.confusion_matrix:
+# small and easy to test.
+def confusion_matrix(
+    true_labels: list[int], predicted_labels: list[int], num_classes: int
+) -> list[list[int]]:
+    """Count how often each true class was predicted as each class.
+
+    matrix[true][predicted] is the number of images of class true that
+    were predicted as class predicted: rows are true labels, columns are
+    predicted labels. The diagonal holds the correct predictions.
+    """
+
+    matrix = [[0] * num_classes for _ in range(num_classes)]
+
+    true_and_predicted = zip(true_labels, predicted_labels)
+
+    for true, pred in true_and_predicted:
+        matrix[true][pred] += 1
+
+    return matrix
+
+
 if __name__ == "__main__":
     model, preprocess, checkpoint = load_checkpoint(
         REPO_ROOT / "ml" / "models" / "best_mobilenet_v3_small.pt", "cpu"
@@ -87,3 +109,11 @@ if __name__ == "__main__":
     print(
         f"Computed accuracy: {accuracy * 100:.1f}%   |   val_accuracy: {checkpoint['val_accuracy'] * 100:.1f}%   |   epoch: {checkpoint['epoch']}"
     )
+
+    matrix = confusion_matrix(
+        true_labels=true_labels,
+        predicted_labels=predicted_labels,
+        num_classes=len(GRASP_CLASSES),
+    )
+
+    print(f"Confusion matrix: {matrix}")
