@@ -8,6 +8,13 @@ from torch.utils.data import DataLoader, TensorDataset
 from ml.train import evaluate, train_one_epoch
 
 
+def make_loader(inputs: torch.Tensor, labels: torch.Tensor):
+    """Wrap tensors in a loader with batches of 4, 4 and 2 for 10 items."""
+
+    dataset = TensorDataset(inputs, labels)
+    return DataLoader(dataset=dataset, batch_size=4, shuffle=False)
+
+
 def test_evaluate_returns_fraction_correct_over_all_batches():
     inputs = [
         [5, 0, 0, 0],  # label 0, predicted 0 ✓
@@ -29,12 +36,6 @@ def test_evaluate_returns_fraction_correct_over_all_batches():
     accuracy = evaluate(model=nn.Identity(), loader=loader, device="cpu")
 
     assert accuracy == pytest.approx(expected=0.7)
-
-
-def make_loader(inputs, labels):
-    """Wrap tensors in a loader with batches of 4, 4 and 2 for 10 items."""
-    dataset = TensorDataset(inputs, labels)
-    return DataLoader(dataset=dataset, batch_size=4, shuffle=False)
 
 
 def test_train_one_epoch_returns_average_loss_per_image():

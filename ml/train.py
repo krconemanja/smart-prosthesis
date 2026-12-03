@@ -26,7 +26,13 @@ from ml.dataset import (
 from ml.model import BACKBONES, GRASP_CLASSES, build_model
 
 
-def train_one_epoch(model, loader, loss_fn, optimizer, device) -> float:
+def train_one_epoch(
+    model: nn.Module,
+    loader: DataLoader,
+    loss_fn: nn.Module,
+    optimizer: torch.optim.Optimizer,
+    device: str,
+) -> float:
     """Train the model for one pass over the loader.
 
     Returns the average loss per image over the epoch.
@@ -58,7 +64,7 @@ def train_one_epoch(model, loader, loss_fn, optimizer, device) -> float:
     return total_loss / images_count
 
 
-def evaluate(model, loader, device) -> float:
+def evaluate(model: nn.Module, loader: DataLoader, device: str) -> float:
     """Measure classification accuracy without updating the model.
 
     Runs in eval mode without gradient tracking. Returns the fraction of
