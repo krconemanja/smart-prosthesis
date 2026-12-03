@@ -110,7 +110,17 @@ def split_by_object(
 
     The fractions are of objects per class, not of images, and are
     rounded, so a class with few objects can get no val or test objects.
+
+    Raises:
+        ValueError: if function called with val_fraction and test_fraction
+        such that their sum is >= 1, or if a class has objects but ends
+        up with no objects in the training split.
     """
+
+    if val_fraction + test_fraction >= 1:
+        raise ValueError(
+            f"split_by_object is called with val_fraction: {val_fraction} and test_fraction: {test_fraction}, giving total fraction >= 1"
+        )
 
     train = []
     val = []
@@ -137,6 +147,11 @@ def split_by_object(
 
         n_val = round(n_objects * val_fraction)
         n_test = round(n_objects * test_fraction)
+
+        if n_objects != 0 and n_val + n_test >= n_objects:
+            raise ValueError(
+                f"Class {class_name} received no training data with val_fraction = {val_fraction} and test_fraction = {test_fraction}, even though it has {n_objects} objects."
+            )
 
         val_objects = objects_list[:n_val]
         test_objects = objects_list[n_val : n_val + n_test]
