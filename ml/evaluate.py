@@ -7,7 +7,16 @@ import torch
 from torch import nn
 from torch.utils.data import DataLoader
 
-from ml.dataset import DATA_ROOT, REPO_ROOT, GraspDataset, list_images, split_by_object
+from ml.dataset import (
+    DATA_ROOT,
+    REPO_ROOT,
+    SPLIT_SEED,
+    TEST_FRACTION,
+    VAL_FRACTION,
+    GraspDataset,
+    list_images,
+    split_by_object,
+)
 from ml.model import GRASP_CLASSES, ImageClassification, build_model
 
 
@@ -108,7 +117,10 @@ if __name__ == "__main__":
     )
     samples = list_images(DATA_ROOT)
     _, val_split, _ = split_by_object(
-        samples=samples, val_fraction=0.4, test_fraction=0.0, seed=0
+        samples=samples,
+        val_fraction=VAL_FRACTION,
+        test_fraction=TEST_FRACTION,
+        seed=SPLIT_SEED,
     )
     val_dataset = GraspDataset(samples=val_split, transform=preprocess)
     val_loader = DataLoader(dataset=val_dataset, batch_size=16, shuffle=False)

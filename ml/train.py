@@ -18,6 +18,9 @@ from torch.utils.data import DataLoader
 from ml.dataset import (
     DATA_ROOT,
     REPO_ROOT,
+    SPLIT_SEED,
+    TEST_FRACTION,
+    VAL_FRACTION,
     GraspDataset,
     build_train_transform,
     list_images,
@@ -132,10 +135,11 @@ def main() -> None:
     model, preprocess = build_model(args.model)
 
     samples = list_images(args.data_root)
-    # Pilot data: test is 0.0 so each 2-object class keeps 1 object for training.
-    # TODO: back to ~0.15/0.15 with the full dataset.
     train_split, val_split, _ = split_by_object(
-        samples=samples, val_fraction=0.4, test_fraction=0.0, seed=0
+        samples=samples,
+        val_fraction=VAL_FRACTION,
+        test_fraction=TEST_FRACTION,
+        seed=SPLIT_SEED,
     )
 
     train_transform = build_train_transform(preprocess=preprocess)
