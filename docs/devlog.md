@@ -2,12 +2,25 @@
 
 Progress log for the smart prosthesis project, newest entry first. Weeks are counted from the start of development on 12 October 2026. Earlier work is grouped under Phase 0.
 
+## Week 9 (7. - 13.12.2026)
+
+- Narrowed the study: instead of three paradigms (conventional, semi-autonomous, fusion) tested with able-bodied participants, two paradigms compared on myself. Vision proposes a grasp class, and I confirm it over EMG or switch to the next most likely class when it is wrong; this is compared against pure EMG control. Updated the README.
+- Because the switch follows the classifier's ranking, top-k accuracy and the mean number of switches are the vision metrics that matter. Dropped confidence calibration: temperature scaling does not change the ranking.
+- Moved the validation/test fractions and split seed into shared constants in `ml/dataset.py`, so evaluation always scores the same validation objects the checkpoint was selected on.
+- Gave the evaluation script command-line options (checkpoint and data folder) and a `main` function.
+- Cut the hardware budget roughly in half. Instead of buying the full setup (nRF52840 Sense, snap cables, SEN0240 EMG boards, a vision AI board and a Pi camera), I'm going with two SEN0240 boards, an old ESP or Arduino and a Pi camera, using whatever I already have lying around. Exact parts still depend on what I find. The cost: only two EMG channels, the classifier runs on a Pi on the arm without an AI accelerator.
+
 ## Week 8 (30.11. - 6.12.2026)
 
 - Wrote the training script `ml/train.py` (#9). It trains the new head, prints training loss and validation accuracy after each epoch, and saves the epoch with the best validation accuracy to `ml/models/best_<model>.pt`. Data folder, number of epochs and backbone are command-line options.
 - Added tests for the training and evaluation functions.
 - The script runs end to end on the pilot photos, but the results mean nothing yet: with five objects, the training set gets a single object (one class), and bi-digit has no photos.
-- Each class needs at least four objects before 15% validation and test splits get one object each. Until then the splits are set to 40%.
+- Updated the README, environment description and devlog (#10), and added a note that the project is a research prototype, not a medical device (#11).
+- Added a GitHub Actions workflow that runs Ruff and pytest on every pull request and push to main (#12), with a status badge in the README.
+- `split_by_object` now raises an error when a class would have no object left for training, or when the validation and test fractions add up to 1 or more (#13). Each class needs at least four objects before 15% validation and test splits get one object each; until then validation is 40% and test 0%. Retrained all four backbones on the new split.
+- Added type hints to `ml/train.py` and its tests (#14).
+- Started the evaluation script `ml/evaluate.py`: loads a checkpoint, predicts on the validation set, and prints accuracy, a confusion matrix and per-class accuracy.
+- Measured where training time goes: about 97% is decoding the full-size 4032×3024 photos. Resized copies would load about 28× faster.
 
 ## Week 7 (23. - 29.11.2026)
 
