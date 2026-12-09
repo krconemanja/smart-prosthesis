@@ -2,19 +2,20 @@
 
 ![Checks](https://github.com/krconemanja/smart-prosthesis/actions/workflows/checks.yaml/badge.svg)
 
-A self-built myoelectric prosthetic hand with a wrist-mounted camera. During a reach, vision will classify the grasp the object affords, while surface EMG (sEMG) supplies the user's intent and force. Three control paradigms will be implemented on the same hardware and compared in a within-subject study with able-bodied participants wearing the hand on a bypass socket:
+I'm building a myoelectric prosthetic hand with a camera on the wrist. When I reach for an object, the camera guesses which grasp fits it, and EMG from my forearm decides when to close and how hard.
 
-- **A. Conventional myoelectric:** the user selects the grasp with distinct muscle contractions.
-- **B. Semi-autonomous:** vision selects the grasp; EMG only signals "now" and "how hard".
-- **C. Multimodal fusion:** the user selects, with vision fused in to improve accuracy. Several fusion rules will be compared offline on recorded trials.
+I want to compare two ways of controlling the hand, testing both on myself, using a bypass socket:
 
-Vision is planned as monocular grasp classification only (four classes: palmar, lateral, tri-digit, bi-digit), with no depth and no pose estimation. Classifier confidence will be calibrated before fusion, and inference cost on CPU will be reported.
+- **A. EMG only:** I pick the grasp myself with different muscle contractions, no camera.
+- **B. Camera + EMG:** the camera suggests a grasp and I confirm it with EMG. If the guess is wrong, I switch to the camera's next best guess.
 
-This is a student research prototype, not a medical device. It is not intended for clinical use or for use by people with limb loss.
+The camera part is just image classification into four grasps (palmar, lateral, tri-digit, bi-digit), no depth or pose estimation. Since in B I go down the camera's list of guesses, what matters is how often the right grasp is in the top 1, top 2 and so on, and how many switches I need on average. It runs on a Pi on the arm, so I'll also measure how fast it is there.
+
+This is a student project, not a medical device. Don't use it on anyone.
 
 ## Status
 
-Early development. The vision training pipeline is in place and tested: the model setup (`ml/model.py`), the dataset code (`ml/dataset.py`: listing and labelling the phone photos, splitting by object into training, validation and test sets, and training augmentation) and the fine-tuning script (`ml/train.py`), which trains the classifier head, reports validation accuracy and saves the best checkpoint. The pilot photo set is still too small for meaningful results (five objects, not all classes covered). Next step: collecting the complete dataset.
+Still early. The vision training code works and has tests: the model (`ml/model.py`), the dataset code (`ml/dataset.py`, which lists the photos, splits them by object into train/val/test and does augmentation), the training script (`ml/train.py`) and the evaluation script (`ml/evaluate.py`, which prints accuracy, a confusion matrix, top-k accuracy and the average number of switches). I only have a small pilot set of photos so far (five objects, one class has none), so the results don't mean anything yet. Next I need to take the full set of photos.
 
 ## Setup
 
