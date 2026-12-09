@@ -1,5 +1,6 @@
 """Evaluate a saved grasp classifier checkpoint on the validation set."""
 
+import argparse
 from pathlib import Path
 from typing import Any
 
@@ -17,7 +18,7 @@ from ml.dataset import (
     list_images,
     split_by_object,
 )
-from ml.model import GRASP_CLASSES, ImageClassification, build_model
+from ml.model import BACKBONES, GRASP_CLASSES, ImageClassification, build_model
 
 
 def predict(
@@ -111,11 +112,39 @@ def per_class_accuracy(matrix: list[list[int]]) -> list[float | None]:
     return accuracies
 
 
-if __name__ == "__main__":
-    model, preprocess, checkpoint = load_checkpoint(
-        REPO_ROOT / "ml" / "models" / "best_mobilenet_v3_small.pt", "cpu"
+def parse_args() -> argparse.Namespace:
+    """Read the evaluation settings from the command line."""
+
+    parser = argparse.ArgumentParser(
+        description="Evaluate a saved checkpoint on the validation set."
     )
-    samples = list_images(DATA_ROOT)
+
+    parser.add_argument(
+        "--data-root",
+        type=Path,
+        default=DATA_ROOT,
+        help="Where the data lives. Default: %(default)s",
+    )
+    parser.add_argument(
+        "--model",
+        type=str,
+        default="mobilenet_v3_small",
+        help="Which backbone's checkpoint to use. Default: %(default)s",
+        choices=BACKBONES,
+    )
+
+    return parser.parse_args()
+
+
+def main() -> None:
+    """Load the checkpoint, run the model, print the confusion matrix and accuracy."""
+
+    args = parse_args()
+
+    model, preprocess, checkpoint = load_checkpoint(
+        REPO_ROOT / "ml" / "models" / f"best_{args.model}.pt", "cpu"
+    )
+    samples = list_images(args.data_root)
     _, val_split, _ = split_by_object(
         samples=samples,
         val_fraction=VAL_FRACTION,
@@ -153,3 +182,7 @@ if __name__ == "__main__":
     per_class_acc = per_class_accuracy(matrix=matrix)
 
     print(f"Per-class accuracies: {per_class_acc}")
+
+
+if __name__ == "__main__":
+    main()
