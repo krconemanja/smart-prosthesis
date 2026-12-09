@@ -27,6 +27,12 @@ DATA_ROOT = REPO_ROOT / "data" / "vision"
 
 GRASP_CLASS_TO_INDEX = {name: i for i, name in enumerate(GRASP_CLASSES)}
 
+# Pilot data: test is 0.0 so each 2-object class keeps 1 object for training.
+# TODO: back to ~0.15/0.15 with the full dataset.
+VAL_FRACTION = 0.4
+TEST_FRACTION = 0.0
+SPLIT_SEED = 0
+
 
 @dataclass(frozen=True)
 class Sample:
@@ -98,9 +104,9 @@ def list_images(root: Path) -> list[Sample]:
 
 def split_by_object(
     samples: list[Sample],
-    val_fraction: float = 0.15,
-    test_fraction: float = 0.15,
-    seed: int = 0,
+    val_fraction: float = VAL_FRACTION,
+    test_fraction: float = TEST_FRACTION,
+    seed: int = SPLIT_SEED,
 ) -> tuple[list[Sample], list[Sample], list[Sample]]:
     """Split samples into (train, val, test) by object, without data leakage.
 
