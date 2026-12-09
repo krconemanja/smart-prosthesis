@@ -23,18 +23,22 @@ from ml.model import BACKBONES, GRASP_CLASSES, ImageClassification, build_model
 
 def predict(
     model: nn.Module, loader: DataLoader, device: str
-) -> tuple[list[int], list[int]]:
-    """Run the model on every batch and collect true and predicted labels.
+) -> tuple[list[int], list[int], list[int]]:
+    """Run the model on every batch and collect labels, predictions and ranks.
 
     Runs in eval mode without gradient tracking. Returns
-    (true_labels, predicted_labels), two lists of class indices with one
-    entry per image, in loader order.
+    (true_labels, predicted_labels, true_class_ranks), three lists with
+    one entry per image, in loader order. The rank is the position of
+    the true class when all classes are sorted from most to least
+    likely: 0 means the first proposal is right, 1 means one switch to
+    the next most likely class is needed, and so on.
     """
 
     model.eval()
 
     true_labels = []
     predicted_labels = []
+    true_class_ranks = []
 
     with torch.no_grad():
         for images, labels in loader:
@@ -44,10 +48,17 @@ def predict(
 
             predictions = logits.argmax(dim=1)
 
+            # Class indices from most to least likely, shape (batch, num_classes).
+            ranking = logits.argsort(dim=1, descending=True)
+            # One True per row: where the true class sits in that ranking.
+            is_true_class = ranking == labels.to(device).unsqueeze(1)
+            ranks = is_true_class.int().argmax(dim=1)
+
             true_labels.extend(labels.tolist())
             predicted_labels.extend(predictions.cpu().tolist())
+            true_class_ranks.extend(ranks.cpu().tolist())
 
-    return true_labels, predicted_labels
+    return true_labels, predicted_labels, true_class_ranks
 
 
 def load_checkpoint(
@@ -112,6 +123,18 @@ def per_class_accuracy(matrix: list[list[int]]) -> list[float | None]:
     return accuracies
 
 
+def top_k_accuracy(true_class_ranks: list[int], k: int) -> float:
+    """Return the fraction of images whose true class is among the top k.
+
+    With ranks from predict, top-1 is the usual accuracy, and top-k is
+    the fraction of grasps that are right after at most k - 1 switches.
+    """
+
+    hits = sum(1 for rank in true_class_ranks if rank < k)
+
+    return hits / len(true_class_ranks)
+
+
 def parse_args() -> argparse.Namespace:
     """Read the evaluation settings from the command line."""
 
@@ -154,7 +177,7 @@ def main() -> None:
     val_dataset = GraspDataset(samples=val_split, transform=preprocess)
     val_loader = DataLoader(dataset=val_dataset, batch_size=16, shuffle=False)
 
-    true_labels, predicted_labels = predict(
+    true_labels, predicted_labels, true_class_ranks = predict(
         model=model, loader=val_loader, device="cpu"
     )
 
@@ -182,6 +205,13 @@ def main() -> None:
     per_class_acc = per_class_accuracy(matrix=matrix)
 
     print(f"Per-class accuracies: {per_class_acc}")
+
+    for k in range(1, len(GRASP_CLASSES) + 1):
+        top_k = top_k_accuracy(true_class_ranks=true_class_ranks, k=k)
+        print(f"Top-{k} accuracy: {top_k * 100:.1f}%")
+
+    mean_switches = sum(true_class_ranks) / len(true_class_ranks)
+    print(f"Mean switches per grasp: {mean_switches:.2f}")
 
 
 if __name__ == "__main__":
