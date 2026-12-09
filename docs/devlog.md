@@ -6,8 +6,9 @@ Progress log for the smart prosthesis project, newest entry first. Weeks are cou
 
 - Narrowed the study: instead of three paradigms (conventional, semi-autonomous, fusion) tested with able-bodied participants, two paradigms compared on myself. Vision proposes a grasp class, and I confirm it over EMG or switch to the next most likely class when it is wrong; this is compared against pure EMG control. Updated the README.
 - Because the switch follows the classifier's ranking, top-k accuracy and the mean number of switches are the vision metrics that matter. Dropped confidence calibration: temperature scaling does not change the ranking.
-- Moved the validation/test fractions and split seed into shared constants in `ml/dataset.py`, so evaluation always scores the same validation objects the checkpoint was selected on.
-- Gave the evaluation script command-line options (checkpoint and data folder) and a `main` function.
+- Moved the validation/test fractions and split seed into shared constants in `ml/dataset.py`, so evaluation always scores the same validation objects the checkpoint was selected on (#15).
+- Gave the evaluation script command-line options (backbone and data folder) and a `main` function (#15).
+- Added top-k accuracy and the mean number of switches per grasp to the evaluation script (#15). On the pilot photos mobilenet_v3_small gets the right grasp first 56% of the time and within one switch 95% of the time, but with so few objects that doesn't mean much yet.
 - Cut the hardware budget roughly in half. Instead of buying the full setup (nRF52840 Sense, snap cables, SEN0240 EMG boards, a vision AI board and a Pi camera), I'm going with two SEN0240 boards, an old ESP or Arduino and a Pi camera, using whatever I already have lying around. Exact parts still depend on what I find. The cost: only two EMG channels, the classifier runs on a Pi on the arm without an AI accelerator.
 
 ## Week 8 (30.11. - 6.12.2026)

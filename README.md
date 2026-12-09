@@ -15,7 +15,7 @@ This is a student project, not a medical device. Don't use it on anyone.
 
 ## Status
 
-Still early. The vision training code works and has tests: the model (`ml/model.py`), the dataset code (`ml/dataset.py`, which lists the photos, splits them by object into train/val/test and does augmentation) and the training script (`ml/train.py`). I only have a small pilot set of photos so far (five objects, one class has none), so the results don't mean anything yet. Next I need to take the full set of photos.
+Still early. The vision training code works and has tests: the model (`ml/model.py`), the dataset code (`ml/dataset.py`, which lists the photos, splits them by object into train/val/test and does augmentation), the training script (`ml/train.py`) and the evaluation script (`ml/evaluate.py`, which prints accuracy, a confusion matrix, top-k accuracy and the average number of switches). I only have a small pilot set of photos so far (five objects, one class has none), so the results don't mean anything yet. Next I need to take the full set of photos.
 
 ## Setup
 
