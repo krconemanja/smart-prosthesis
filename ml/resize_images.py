@@ -14,7 +14,7 @@ def main() -> None:
         raise ValueError("resize_images tried to delete original dataset.")
     if SMALL_DATA_ROOT.exists():
         shutil.rmtree(SMALL_DATA_ROOT)
-    print(f"Deleted all files in {SMALL_DATA_ROOT}.")
+        print(f"Deleted all files in {SMALL_DATA_ROOT}.")
 
     samples = list_images(DATA_ROOT)
 
