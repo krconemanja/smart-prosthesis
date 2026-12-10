@@ -203,7 +203,7 @@ if __name__ == "__main__":
     for sample in samples[:3]:
         print(sample)
 
-    (train, val, test) = split_by_object(samples, 0.4, 0.4)
+    (train, val, test) = split_by_object(samples)
     print(f"train: {len(train)}, val: {len(val)}, test: {len(test)}")
 
     for string, set_name in [("train: ", train), ("val: ", val), ("test: ", test)]:
