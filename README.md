@@ -15,7 +15,7 @@ This is a student project, not a medical device. Don't use it on anyone.
 
 ## Status
 
-Still early. The vision training code works and has tests: the model (`ml/model.py`), the dataset code (`ml/dataset.py`, which lists the photos, splits them by object into train/val/test and does augmentation), the training script (`ml/train.py`) and the evaluation script (`ml/evaluate.py`, which prints accuracy, a confusion matrix, top-k accuracy and the average number of switches). I only have a small pilot set of photos so far (five objects, one class has none), so the results don't mean anything yet. Next I need to take the full set of photos.
+Still early. The vision training code works and has tests: the model (`ml/model.py`), the dataset code (`ml/dataset.py`, which lists the photos, splits them by object into train/val/test and does augmentation), the training script (`ml/train.py`) and the evaluation script (`ml/evaluate.py`, which prints accuracy, a confusion matrix, top-k accuracy and the average number of switches). There's also a script that makes smaller copies of the photos so training loads faster (`ml/resize_images.py`). I only have a small pilot set of photos so far (five objects, one class has none), so the results don't mean anything yet. Next I need to take the full set of photos.
 
 ## Setup
 
@@ -39,10 +39,18 @@ ruff check && ruff format --check && pytest -v
 
 The first run downloads the pretrained ImageNet weights (~100 MB) to `~/.cache/torch`.
 
-Train the classifier on the photos in `data/vision/<class>/<object>/`:
+The photos go in `data/vision/<class>/<object>/`. They're full-size phone photos (4032×3024), and decoding them takes most of the training time, so first make smaller copies (short side 512 px) in `data/vision_small/`:
 
 ```bash
-python -m ml.train --epochs 20
+python -m ml.resize_images
+```
+
+The script deletes `data/vision_small/` and rebuilds it from `data/vision/` every time, so run it again after adding, removing or moving photos. The originals aren't touched.
+
+Train the classifier on the small copies:
+
+```bash
+python -m ml.train --epochs 20 --data-root data/vision_small
 ```
 
 The best checkpoint is saved to `ml/models/best_<model>.pt`. `python -m ml.train --help` lists the options.
@@ -50,7 +58,7 @@ The best checkpoint is saved to `ml/models/best_<model>.pt`. `python -m ml.train
 Evaluate a saved checkpoint on the validation objects:
 
 ```bash
-python -m ml.evaluate --model mobilenet_v3_small
+python -m ml.evaluate --model mobilenet_v3_small --data-root data/vision_small
 ```
 
 This prints accuracy, a confusion matrix, per-class accuracy, top-k accuracy and the average number of switches. `python -m ml.evaluate --help` lists the options.
@@ -61,7 +69,7 @@ The development machine and toolchain are described in [docs/environment.md](doc
 
 ```
 docs/               environment, references, devlog, design decision records (adr/)
-ml/                 vision grasp classifier: model, dataset code, training and evaluation scripts
+ml/                 vision grasp classifier: model, dataset code, resize, training and evaluation scripts
 ml/models/          saved checkpoints (not committed)
 tests/              pytest tests for ml/
 pyproject.toml      package definition, so ml/ can be imported from anywhere
@@ -69,7 +77,7 @@ pytest.ini          pytest configuration
 requirements.txt    pinned Python dependencies
 ```
 
-Recorded data lives in `data/` and is not committed. More directories (ROS 2 packages, firmware, hardware files) will be added as the project grows. Design decisions are recorded in [docs/adr/](docs/adr/).
+Recorded data lives in `data/` and is not committed: the original photos in `data/vision/`, the resized copies in `data/vision_small/`. More directories (ROS 2 packages, firmware, hardware files) will be added as the project grows. Design decisions are recorded in [docs/adr/](docs/adr/).
 
 ## References
 

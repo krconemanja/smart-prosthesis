@@ -2,7 +2,7 @@
 
 Progress log for the smart prosthesis project, newest entry first. Weeks are counted from the start of development on 12 October 2026. Earlier work is grouped under Phase 0.
 
-## Week 9 (7. - 13.12.2026)
+## Week 9 (07-12-2026 - 13-12-2026)
 
 - Narrowed the study: instead of three paradigms (conventional, semi-autonomous, fusion) tested with able-bodied participants, two paradigms compared on myself. Vision proposes a grasp class, and I confirm it over EMG or switch to the next most likely class when it is wrong; this is compared against pure EMG control. Updated the README.
 - Because the switch follows the classifier's ranking, top-k accuracy and the mean number of switches are the vision metrics that matter. Dropped confidence calibration: temperature scaling does not change the ranking.
@@ -10,8 +10,10 @@ Progress log for the smart prosthesis project, newest entry first. Weeks are cou
 - Gave the evaluation script command-line options (backbone and data folder) and a `main` function (#15).
 - Added top-k accuracy and the mean number of switches per grasp to the evaluation script (#15). On the pilot photos mobilenet_v3_small gets the right grasp first 56% of the time and within one switch 95% of the time, but with so few objects that doesn't mean much yet.
 - Cut the hardware budget roughly in half. Instead of buying the full setup (nRF52840 Sense, snap cables, SEN0240 EMG boards, a vision AI board and a Pi camera), I'm going with two SEN0240 boards, an old ESP or Arduino and a Pi camera, using whatever I already have lying around. Exact parts still depend on what I find. The cost: only two EMG channels, the classifier runs on a Pi on the arm without an AI accelerator.
+- Wrote `ml/resize_images.py`, which makes copies of the photos with the short side at 512 px in `data/vision_small/`, rotated the right way up first. It deletes and rebuilds the folder on every run, so no copies of deleted photos are left behind. The pilot set went from 802 MB to 22 MB, and a 5-epoch training run from 72 s to 6 s. I'll measure it properly once I have the full dataset.
+- Switched all dates in the docs to DD-MM-YYYY.
 
-## Week 8 (30.11. - 6.12.2026)
+## Week 8 (30-11-2026 - 06-12-2026)
 
 - Wrote the training script `ml/train.py` (#9). It trains the new head, prints training loss and validation accuracy after each epoch, and saves the epoch with the best validation accuracy to `ml/models/best_<model>.pt`. Data folder, number of epochs and backbone are command-line options.
 - Added tests for the training and evaluation functions.
@@ -23,21 +25,21 @@ Progress log for the smart prosthesis project, newest entry first. Weeks are cou
 - Started the evaluation script `ml/evaluate.py`: loads a checkpoint, predicts on the validation set, and prints accuracy, a confusion matrix and per-class accuracy.
 - Measured where training time goes: about 97% is decoding the full-size 4032×3024 photos. Resized copies would load about 28× faster.
 
-## Week 7 (23. - 29.11.2026)
+## Week 7 (23-11-2026 - 29-11-2026)
 
 - Wrote the dataset code in `ml/dataset.py`: listing and labelling the photos (#4), splitting into training, validation and test sets by object, so no object appears in two sets (#5), a PyTorch Dataset (#6), and training augmentation: random crop, flip, brightness and contrast (#7).
 - Made `ml/` an installable package, so imports work from any folder (#8).
 - Started using Ruff for linting and formatting.
 
-## Week 6 (16. - 22.11.2026)
+## Week 6 (16-11-2026 - 22-11-2026)
 
 - No project work; university obligations.
 
-## Week 5 (9. - 15.11.2026)
+## Week 5 (09-11-2026 - 15-11-2026)
 
 - Took a pilot set of 200 phone photos of five objects: two palmar, one lateral, two tri-digit, none yet for bi-digit.
 
-## Week 4 (2. - 8.11.2026)
+## Week 4 (02-11-2026 - 08-11-2026)
 
 - Chose a fine-tuning approach for grasp classification: pretrained torchvision backbones (MobileNetV3-Small/Large, EfficientNet-B0, ResNet18) with a new 4-class head; MobileNetV3-Small as the starting point, the others for a later accuracy/latency comparison.
 - Added `ml/model.py` with `build_model()`, which loads a backbone, freezes it, replaces the head and returns the matching preprocessing.
@@ -46,24 +48,24 @@ Progress log for the smart prosthesis project, newest entry first. Weeks are cou
 - Started using feature branches and pull requests; merged the first PR (#1).
 - Switched the dataset plan from a laptop webcam to phone photos, and cited the source of the four grasp classes (Došen et al. 2010) in the code (#3).
 
-## Weeks 2–3 (19.10. - 1.11.2026)
+## Weeks 2–3 (19-10-2026 - 01-11-2026)
 
 - No project work; university obligations & ENSTA Bretagne robotics course
 
-## Week 1 (12. - 18.10.2026)
+## Week 1 (12-10-2026 - 18-10-2026)
 
 - Set up the development environment: Python virtual environment with PyTorch (CPU), ONNX Runtime, OpenCV and scikit-learn; versions pinned in `requirements.txt`.
 - Created the repository and pushed it to GitHub: README, MIT licence, environment description, reference list with DOIs checked against the papers.
 - Decided to mount the camera on the dorsal wrist instead of the palm (ADR-001).
-- Revised the project plan; development weeks now counted from 12.10.
+- Revised the project plan; development weeks now counted from 12-10-2026.
 
-## Phase 0: literature review and planning (3.8. - 11.10.2026)
+## Phase 0: literature review and planning (03-08-2026 - 11-10-2026)
 
-### Exam period (24.8. - 11.10.2026)
+### Exam period (24-08-2026 - 11-10-2026)
 
 - Limited work on the project due to exams.
 
-### Literature review (3. - 23.8.2026)
+### Literature review (03-08-2026 - 23-08-2026)
 
 - Read:
   - Nobre Castro & Došen 2022, "Semi-autonomous Prosthesis Control Using Minimal Depth Information and Vibrotactile Feedback" (arXiv preprint)

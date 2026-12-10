@@ -1,6 +1,6 @@
 # ADR-002: Use old electronics I already have instead of buying the full setup
 
-Status: accepted · Date: 2026-12 (week 9)
+Status: accepted · Date: 12-2026 (week 9)
 
 ## Context
 
