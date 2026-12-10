@@ -1,3 +1,14 @@
+"""Make smaller copies of the grasp photos so training loads faster.
+
+Writes a copy of every photo in data/vision/ to data/vision_small/ with
+the same <class>/<object>/ folders, rotated by its EXIF tag and resized
+so the short side is 512 px. Deletes data/vision_small/ first on every
+run, so it always matches data/vision/. The originals are not changed.
+
+Usage:
+    python -m ml.resize_images
+"""
+
 import shutil
 
 from PIL import Image, ImageOps
@@ -9,6 +20,8 @@ SHORT_SIDE = 512
 
 
 def main() -> None:
+    """Delete the old copies, then rotate, resize and save every photo."""
+
     # Check that the deletion won't accidentally delete the original data.
     if SMALL_DATA_ROOT == DATA_ROOT:
         raise ValueError("resize_images tried to delete original dataset.")
