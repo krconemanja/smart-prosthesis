@@ -47,13 +47,21 @@ python -m ml.train --epochs 20
 
 The best checkpoint is saved to `ml/models/best_<model>.pt`. `python -m ml.train --help` lists the options.
 
+Evaluate a saved checkpoint on the validation objects:
+
+```bash
+python -m ml.evaluate --model mobilenet_v3_small
+```
+
+This prints accuracy, a confusion matrix, per-class accuracy, top-k accuracy and the average number of switches. `python -m ml.evaluate --help` lists the options.
+
 The development machine and toolchain are described in [docs/environment.md](docs/environment.md).
 
 ## Repository layout
 
 ```
 docs/               environment, references, devlog, design decision records (adr/)
-ml/                 vision grasp classifier: model, dataset code and training script
+ml/                 vision grasp classifier: model, dataset code, training and evaluation scripts
 ml/models/          saved checkpoints (not committed)
 tests/              pytest tests for ml/
 pyproject.toml      package definition, so ml/ can be imported from anywhere

@@ -1,6 +1,6 @@
 # Development Environment
 
-Hardware and software used for development, training, and timing measurements. Last updated 2026-11-30.
+Hardware and software used for development, training, and timing measurements. Last updated 10-12-2026.
 
 ## Host
 
@@ -12,7 +12,7 @@ Hardware and software used for development, training, and timing measurements. L
 | RAM | 30 GiB |
 | GPU | None used; PyTorch CPU build |
 
-All training and inference timings reported for this project are CPU-only on this machine.
+Training runs CPU-only on this machine, and training timings are measured here. Inference latency that counts for the study will be measured on the Raspberry Pi on the arm (see [ADR-002](adr/002-reuse-old-electronics.md)); timings on this laptop are only for comparing backbones.
 
 ## Toolchain
 
