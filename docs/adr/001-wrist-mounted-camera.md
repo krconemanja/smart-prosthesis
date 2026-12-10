@@ -1,6 +1,6 @@
 # ADR-001: Mount the camera on the dorsal wrist, not in the palm
 
-Status: accepted · Date: 2026-10 (decided during initial design)
+Status: accepted · Date: 10-2026 (decided during initial design)
 
 ## Context
 
