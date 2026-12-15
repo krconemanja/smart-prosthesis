@@ -1,6 +1,7 @@
-"""Evaluate a saved grasp classifier checkpoint on the validation set."""
+"""Evaluate a saved grasp classifier checkpoint on the validation or test set."""
 
 import argparse
+import sys
 from pathlib import Path
 from typing import Any
 
@@ -139,7 +140,7 @@ def parse_args() -> argparse.Namespace:
     """Read the evaluation settings from the command line."""
 
     parser = argparse.ArgumentParser(
-        description="Evaluate a saved checkpoint on the validation set."
+        description="Evaluate a saved checkpoint on the validation or test set."
     )
 
     parser.add_argument(
@@ -155,6 +156,13 @@ def parse_args() -> argparse.Namespace:
         help="Which backbone's checkpoint to use. Default: %(default)s",
         choices=BACKBONES,
     )
+    parser.add_argument(
+        "--split",
+        type=str,
+        default="val",
+        help="Which split to evaluate. Default: %(default)s",
+        choices=["val", "test"],
+    )
 
     return parser.parse_args()
 
@@ -168,17 +176,28 @@ def main() -> None:
         REPO_ROOT / "ml" / "models" / f"best_{args.model}.pt", "cpu"
     )
     samples = list_images(args.data_root)
-    _, val_split, _ = split_by_object(
+    _, val_split, test_split = split_by_object(
         samples=samples,
         val_fraction=VAL_FRACTION,
         test_fraction=TEST_FRACTION,
         seed=SPLIT_SEED,
     )
-    val_dataset = GraspDataset(samples=val_split, transform=preprocess)
-    val_loader = DataLoader(dataset=val_dataset, batch_size=16, shuffle=False)
+
+    if args.split == "val":
+        eval_samples = val_split
+    else:
+        eval_samples = test_split
+
+    if len(eval_samples) == 0:
+        sys.exit(
+            f"The {args.split} split is empty. Check the split fractions in ml/dataset.py"
+        )
+
+    dataset = GraspDataset(samples=eval_samples, transform=preprocess)
+    loader = DataLoader(dataset=dataset, batch_size=16, shuffle=False)
 
     true_labels, predicted_labels, true_class_ranks = predict(
-        model=model, loader=val_loader, device="cpu"
+        model=model, loader=loader, device="cpu"
     )
 
     true_and_predicted = zip(true_labels, predicted_labels)
@@ -191,7 +210,7 @@ def main() -> None:
     accuracy = correct_predictions / len(true_labels)
 
     print(
-        f"Computed accuracy: {accuracy * 100:.1f}%   |   val_accuracy: {checkpoint['val_accuracy'] * 100:.1f}%   |   epoch: {checkpoint['epoch']}"
+        f"Computed accuracy on {args.split} split: {accuracy * 100:.1f}%   |   val_accuracy: {checkpoint['val_accuracy'] * 100:.1f}%   |   epoch: {checkpoint['epoch']}"
     )
 
     matrix = confusion_matrix(

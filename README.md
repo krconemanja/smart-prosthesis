@@ -69,6 +69,8 @@ python -m ml.evaluate --model mobilenet_v3_small
 
 This prints accuracy, a confusion matrix, per-class accuracy, top-k accuracy and the average number of switches. `python -m ml.evaluate --help` lists the options.
 
+`--split test` scores the test objects instead. It should only be run once, on the final model, so the test number isn't something I tune against. On the pilot photos the test split is empty, so it stops with a message.
+
 The development machine and toolchain are described in [docs/environment.md](docs/environment.md).
 
 ## Repository layout
