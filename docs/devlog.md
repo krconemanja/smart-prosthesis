@@ -5,7 +5,7 @@ Progress log for the smart prosthesis project, newest entry first. Weeks are cou
 ## Week 10 (14-12-2026 - 20-12-2026)
 
 - Turned on Ruff's import sorting rules, so CI checks the import order and not just my editor on save (#19).
-- Moved the augmentation preview out of `ml/dataset.py` into its own script, `ml/preview_augmentation.py`. It saves 30 random augmented training images from `data/vision_small/`, and tells you to run the resize script first if that folder is missing.
+- Moved the augmentation preview out of `ml/dataset.py` into its own script, `ml/preview_augmentation.py`. It saves 30 random augmented training images from `data/vision_small/`, and tells you to run the resize script first if that folder is missing. (#20)
 
 ## Week 9 (07-12-2026 - 13-12-2026)
 
