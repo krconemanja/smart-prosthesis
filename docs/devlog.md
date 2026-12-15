@@ -7,6 +7,7 @@ Progress log for the smart prosthesis project, newest entry first. Weeks are cou
 - Turned on Ruff's import sorting rules, so CI checks the import order and not just my editor on save (#19).
 - Moved the augmentation preview out of `ml/dataset.py` into its own script, `ml/preview_augmentation.py`. It saves 30 random augmented training images from `data/vision_small/`, and tells you to run the resize script first if that folder is missing (#20).
 - Made `data/vision_small/` the default data folder for training and evaluation, since I always train on the small copies now. `list_images` now gives a clear error when the data folder is missing, with a hint to run the resize script when it's `data/vision_small/`, and has tests for it (#21).
+- Added a `--split` option to `ml/evaluate.py`, so it can score the test objects as well as the validation ones. `train.py` still never looks at the test set. On the pilot photos the test split is empty, so the script now stops with a message instead of dividing by zero (#22).
 
 ## Week 9 (07-12-2026 - 13-12-2026)
 
