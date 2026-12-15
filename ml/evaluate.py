@@ -9,8 +9,8 @@ from torch import nn
 from torch.utils.data import DataLoader
 
 from ml.dataset import (
-    DATA_ROOT,
     REPO_ROOT,
+    SMALL_DATA_ROOT,
     SPLIT_SEED,
     TEST_FRACTION,
     VAL_FRACTION,
@@ -145,7 +145,7 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument(
         "--data-root",
         type=Path,
-        default=DATA_ROOT,
+        default=SMALL_DATA_ROOT,
         help="Where the data lives. Default: %(default)s",
     )
     parser.add_argument(

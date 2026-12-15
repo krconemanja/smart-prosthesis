@@ -23,6 +23,7 @@ IMAGE_EXTENSIONS = {".jpg", ".jpeg", ".png"}
 REPO_ROOT = Path(__file__).resolve().parent.parent
 
 DATA_ROOT = REPO_ROOT / "data" / "vision"
+SMALL_DATA_ROOT = REPO_ROOT / "data" / "vision_small"
 
 GRASP_CLASS_TO_INDEX = {name: i for i, name in enumerate(GRASP_CLASSES)}
 
@@ -70,7 +71,16 @@ def list_images(root: Path) -> list[Sample]:
 
     Raises:
         ValueError: If a class folder name is not in GRASP_CLASSES.
+        FileNotFoundError: If the root folder doesn't exist.
     """
+
+    if not root.exists():
+        if root.resolve() == SMALL_DATA_ROOT:
+            hint = " Run 'python -m ml.resize_images' first."
+        else:
+            hint = ""
+
+        raise FileNotFoundError(f"The data folder {root} is missing.{hint}")
 
     samples = []
 

@@ -13,9 +13,8 @@ import shutil
 
 from PIL import Image, ImageOps
 
-from ml.dataset import DATA_ROOT, REPO_ROOT, list_images
+from ml.dataset import DATA_ROOT, SMALL_DATA_ROOT, list_images
 
-SMALL_DATA_ROOT = REPO_ROOT / "data" / "vision_small"
 SHORT_SIDE = 512
 
 

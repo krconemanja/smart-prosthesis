@@ -15,13 +15,13 @@ import torch
 from torchvision.utils import save_image
 
 from ml.dataset import (
+    SMALL_DATA_ROOT,
     GraspDataset,
     build_train_transform,
     list_images,
     split_by_object,
 )
 from ml.model import build_model
-from ml.resize_images import SMALL_DATA_ROOT
 
 SAVE_PATH = Path("/tmp/augmented_images_preview")
 NUMBER_IMAGES = 30
@@ -31,11 +31,6 @@ def main() -> None:
     """List images, make splits, apply augmentation to the train
     split and save NUMBER_IMAGES augmented photos to a temporary folder.
     """
-
-    if not SMALL_DATA_ROOT.exists():
-        raise FileNotFoundError(
-            f"The data folder {SMALL_DATA_ROOT} is missing. Run 'python -m ml.resize_images' first"
-        )
 
     samples = list_images(SMALL_DATA_ROOT)
 

@@ -8,6 +8,7 @@ from PIL import Image
 from torchvision import transforms
 from torchvision.models import MobileNet_V3_Small_Weights
 
+import ml.dataset
 from ml.dataset import (
     GraspDataset,
     Sample,
@@ -169,3 +170,32 @@ def test_train_transform_outputs_float_tensor_of_model_input_size():
 
     assert aug_image.shape == (3, 224, 224)
     assert aug_image.dtype == torch.float32
+
+
+def test_missing_small_data_root_suggests_running_resize_images(tmp_path, monkeypatch):
+    small_data_root = tmp_path / "vision_small"
+    monkeypatch.setattr(ml.dataset, "SMALL_DATA_ROOT", small_data_root)
+
+    with pytest.raises(FileNotFoundError, match="resize_images"):
+        list_images(small_data_root)
+
+
+def test_missing_data_root_raises_file_not_found_error_with_no_resize_hint(tmp_path):
+    missing_root = tmp_path / "missing"
+
+    with pytest.raises(FileNotFoundError) as error_info:
+        list_images(missing_root)
+
+    message = str(error_info.value)
+    assert str(missing_root) in message
+    assert "resize_images" not in message
+
+
+def test_missing_small_data_root_as_relative_path_suggests_running_resize_images(
+    tmp_path, monkeypatch
+):
+    monkeypatch.setattr(ml.dataset, "SMALL_DATA_ROOT", tmp_path / "vision_small")
+    monkeypatch.chdir(tmp_path)
+
+    with pytest.raises(FileNotFoundError, match="resize_images"):
+        list_images(Path("vision_small"))
