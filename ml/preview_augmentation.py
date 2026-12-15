@@ -32,11 +32,6 @@ def main() -> None:
     split and save NUMBER_IMAGES augmented photos to a temporary folder.
     """
 
-    if not SMALL_DATA_ROOT.exists():
-        raise FileNotFoundError(
-            f"The data folder {SMALL_DATA_ROOT} is missing. Run 'python -m ml.resize_images' first"
-        )
-
     samples = list_images(SMALL_DATA_ROOT)
 
     (train, _, _) = split_by_object(samples)

@@ -71,7 +71,16 @@ def list_images(root: Path) -> list[Sample]:
 
     Raises:
         ValueError: If a class folder name is not in GRASP_CLASSES.
+        FileNotFoundError: If the root folder doesn't exist.
     """
+
+    if not root.exists():
+        if root.resolve() == SMALL_DATA_ROOT:
+            hint = " Run 'python -m ml.resize_images' first."
+        else:
+            hint = ""
+
+        raise FileNotFoundError(f"The data folder {root} is missing.{hint}")
 
     samples = []
 
