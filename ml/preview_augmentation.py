@@ -15,13 +15,13 @@ import torch
 from torchvision.utils import save_image
 
 from ml.dataset import (
+    SMALL_DATA_ROOT,
     GraspDataset,
     build_train_transform,
     list_images,
     split_by_object,
 )
 from ml.model import build_model
-from ml.resize_images import SMALL_DATA_ROOT
 
 SAVE_PATH = Path("/tmp/augmented_images_preview")
 NUMBER_IMAGES = 30

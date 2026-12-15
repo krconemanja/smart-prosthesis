@@ -23,6 +23,7 @@ IMAGE_EXTENSIONS = {".jpg", ".jpeg", ".png"}
 REPO_ROOT = Path(__file__).resolve().parent.parent
 
 DATA_ROOT = REPO_ROOT / "data" / "vision"
+SMALL_DATA_ROOT = REPO_ROOT / "data" / "vision_small"
 
 GRASP_CLASS_TO_INDEX = {name: i for i, name in enumerate(GRASP_CLASSES)}
 
