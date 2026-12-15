@@ -53,10 +53,10 @@ To see what the training augmentation does to the photos, save 30 augmented trai
 python -m ml.preview_augmentation
 ```
 
-Train the classifier on the small copies:
+Train the classifier. It uses the small copies by default (`--data-root data/vision` trains on the originals):
 
 ```bash
-python -m ml.train --epochs 20 --data-root data/vision_small
+python -m ml.train --epochs 20
 ```
 
 The best checkpoint is saved to `ml/models/best_<model>.pt`. `python -m ml.train --help` lists the options.
@@ -64,7 +64,7 @@ The best checkpoint is saved to `ml/models/best_<model>.pt`. `python -m ml.train
 Evaluate a saved checkpoint on the validation objects:
 
 ```bash
-python -m ml.evaluate --model mobilenet_v3_small --data-root data/vision_small
+python -m ml.evaluate --model mobilenet_v3_small
 ```
 
 This prints accuracy, a confusion matrix, per-class accuracy, top-k accuracy and the average number of switches. `python -m ml.evaluate --help` lists the options.
