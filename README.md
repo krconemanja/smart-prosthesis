@@ -47,6 +47,12 @@ python -m ml.resize_images
 
 The script deletes `data/vision_small/` and rebuilds it from `data/vision/` every time, so run it again after adding, removing or moving photos. The originals aren't touched.
 
+To see what the training augmentation does to the photos, save 30 augmented training images to `/tmp/augmented_images_preview/`:
+
+```bash
+python -m ml.preview_augmentation
+```
+
 Train the classifier on the small copies:
 
 ```bash
@@ -69,7 +75,7 @@ The development machine and toolchain are described in [docs/environment.md](doc
 
 ```
 docs/               environment, references, devlog, design decision records (adr/)
-ml/                 vision grasp classifier: model, dataset code, resize, training and evaluation scripts
+ml/                 vision grasp classifier: model, dataset code, resize, augmentation preview, training and evaluation scripts
 ml/models/          saved checkpoints (not committed)
 tests/              pytest tests for ml/
 pyproject.toml      package definition, so ml/ can be imported from anywhere

@@ -2,6 +2,11 @@
 
 Progress log for the smart prosthesis project, newest entry first. Weeks are counted from the start of development on 12 October 2026. Earlier work is grouped under Phase 0.
 
+## Week 10 (14-12-2026 - 20-12-2026)
+
+- Turned on Ruff's import sorting rules, so CI checks the import order and not just my editor on save (#19).
+- Moved the augmentation preview out of `ml/dataset.py` into its own script, `ml/preview_augmentation.py`. It saves 30 random augmented training images from `data/vision_small/`, and tells you to run the resize script first if that folder is missing (#20).
+
 ## Week 9 (07-12-2026 - 13-12-2026)
 
 - Narrowed the study: instead of three paradigms (conventional, semi-autonomous, fusion) tested with able-bodied participants, two paradigms compared on myself. Vision proposes a grasp class, and I confirm it over EMG or switch to the next most likely class when it is wrong; this is compared against pure EMG control. Updated the README.
@@ -10,7 +15,8 @@ Progress log for the smart prosthesis project, newest entry first. Weeks are cou
 - Gave the evaluation script command-line options (backbone and data folder) and a `main` function (#15).
 - Added top-k accuracy and the mean number of switches per grasp to the evaluation script (#15). On the pilot photos mobilenet_v3_small gets the right grasp first 56% of the time and within one switch 95% of the time, but with so few objects that doesn't mean much yet.
 - Cut the hardware budget roughly in half. Instead of buying the full setup (nRF52840 Sense, snap cables, SEN0240 EMG boards, a vision AI board and a Pi camera), I'm going with two SEN0240 boards, an old ESP or Arduino and a Pi camera, using whatever I already have lying around. Exact parts still depend on what I find. The cost: only two EMG channels, the classifier runs on a Pi on the arm without an AI accelerator.
-- Wrote `ml/resize_images.py`, which makes copies of the photos with the short side at 512 px in `data/vision_small/`, rotated the right way up first. It deletes and rebuilds the folder on every run, so no copies of deleted photos are left behind. The pilot set went from 802 MB to 22 MB, and a 5-epoch training run from 72 s to 6 s. I'll measure it properly once I have the full dataset.
+- Wrote `ml/resize_images.py`, which makes copies of the photos with the short side at 512 px in `data/vision_small/`, rotated the right way up first. It deletes and rebuilds the folder on every run, so no copies of deleted photos are left behind. The pilot set went from 802 MB to 22 MB, and a 5-epoch training run from 72 s to 6 s. I'll measure it properly once I have the full dataset (#18).
+- Fixed the dataset preview, which crashed after the split check from #13, and brought the README and environment description up to date (#17).
 - Switched all dates in the docs to DD-MM-YYYY.
 
 ## Week 8 (30-11-2026 - 06-12-2026)
