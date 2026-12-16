@@ -15,7 +15,7 @@ This is a student project, not a medical device. Don't use it on anyone.
 
 ## Status
 
-Still early. The vision training code works and has tests: the model (`ml/model.py`), the dataset code (`ml/dataset.py`, which lists the photos, splits them by object into train/val/test and does augmentation), the training script (`ml/train.py`) and the evaluation script (`ml/evaluate.py`, which prints accuracy, a confusion matrix, top-k accuracy and the average number of switches). There's also a script that makes smaller copies of the photos so training loads faster (`ml/resize_images.py`). I only have a small pilot set of photos so far (five objects, one class has none), so the results don't mean anything yet. Next I need to take the full set of photos.
+Still early. The vision training code works and has tests: the model (`ml/model.py`), the dataset code (`ml/dataset.py`, which lists the photos, splits them by object into train/val/test and does augmentation), the training script (`ml/train.py`) and the evaluation script (`ml/evaluate.py`, which prints accuracy, a confusion matrix, top-k accuracy and the average number of switches). There's also a script that makes smaller copies of the photos so training loads faster (`ml/resize_images.py`). There's also an export script (`ml/export_onnx.py`) that turns a checkpoint into an ONNX file for the Pi and checks that ONNX Runtime gives the same outputs as PyTorch. I only have a small pilot set of photos so far (five objects, one class has none), so the results don't mean anything yet. Next I need to take the full set of photos.
 
 ## Setup
 
@@ -71,14 +71,22 @@ This prints accuracy, a confusion matrix, per-class accuracy, top-k accuracy and
 
 `--split test` scores the test objects instead. It should only be run once, on the final model, so the test number isn't something I tune against. On the pilot photos the test split is empty, so it stops with a message.
 
+Export a checkpoint to ONNX, so it can run on the Pi with ONNX Runtime:
+
+```bash
+python -m ml.export_onnx --model mobilenet_v3_small
+```
+
+The file is saved to `ml/models/<model>.onnx`. The script then runs one photo through both PyTorch and ONNX Runtime and stops with an error if the outputs don't match.
+
 The development machine and toolchain are described in [docs/environment.md](docs/environment.md).
 
 ## Repository layout
 
 ```
 docs/               environment, references, devlog, design decision records (adr/)
-ml/                 vision grasp classifier: model, dataset code, resize, augmentation preview, training and evaluation scripts
-ml/models/          saved checkpoints (not committed)
+ml/                 vision grasp classifier: model, dataset code, resize, augmentation preview, training, evaluation and ONNX export scripts
+ml/models/          saved checkpoints (not committed) and ONNX exports (only the final one gets committed)
 tests/              pytest tests for ml/
 pyproject.toml      package definition, so ml/ can be imported from anywhere
 pytest.ini          pytest configuration

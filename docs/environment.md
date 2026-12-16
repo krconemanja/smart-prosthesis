@@ -1,6 +1,6 @@
 # Development Environment
 
-Hardware and software used for development, training, and timing measurements. Last updated 10-12-2026.
+Hardware and software used for development, training, and timing measurements. Last updated 16-12-2026.
 
 ## Host
 
