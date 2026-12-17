@@ -1,0 +1,90 @@
+"""Dosctring short
+
+Docstring longer
+
+Usage:
+    python -m ml.benchmark_latency --model resnet18
+"""
+
+import argparse
+import time
+
+import numpy as np
+import onnxruntime as ort
+
+from ml.dataset import REPO_ROOT
+from ml.model import BACKBONES
+
+
+def parse_args() -> argparse.Namespace:
+    """Read the latency benchmark settings from the command line."""
+
+    parser = argparse.ArgumentParser(description="Measure latency of model inference.")
+
+    parser.add_argument(
+        "--model",
+        type=str,
+        default="mobilenet_v3_small",
+        help="Which backbone's latency to measure. Default: %(default)s",
+        choices=BACKBONES,
+    )
+    parser.add_argument(
+        "--warmup",
+        type=int,
+        default=10,
+        help="How many warm-up runs to have. Default: %(default)s",
+    )
+    parser.add_argument(
+        "--runs",
+        type=int,
+        default=1000,
+        help="How many runs to benchmark. Default: %(default)s",
+    )
+
+    args = parser.parse_args()
+
+    if args.warmup < 0:
+        parser.error("Amount of warm-up runs should be non-negative.")
+    if args.runs <= 0:
+        parser.error("Amount of timed runs should be positive.")
+
+    return args
+
+
+def main() -> None:
+    """Docstring"""
+
+    args = parse_args()
+
+    rng = np.random.default_rng()
+
+    onnx_path = REPO_ROOT / "ml" / "models" / f"{args.model}.onnx"
+    session = ort.InferenceSession(onnx_path)
+
+    shape = tuple(session.get_inputs()[0].shape)
+    dummy_input = rng.standard_normal(size=shape, dtype=np.float32)
+    input_name = session.get_inputs()[0].name
+
+    # Warm-up
+    for _ in range(args.warmup):
+        session.run(output_names=None, input_feed={input_name: dummy_input})
+
+    run_times = []
+
+    for _ in range(args.runs):
+        start_time = time.perf_counter()
+        session.run(output_names=None, input_feed={input_name: dummy_input})
+        run_time = time.perf_counter() - start_time
+        run_times.append(run_time)
+
+    run_times_ms = np.asarray(run_times) * 1000
+
+    print(f"Minimum inference time: {run_times_ms.min():.02f}ms")
+    print(f"Median inference time: {np.median(run_times_ms):.02f}ms")
+    print(f"95th percentile inference time: {np.percentile(run_times_ms, 95):.02f}ms")
+    print(f"99th percentile inference time: {np.percentile(run_times_ms, 99):.02f}ms")
+    print(f"Maximum inference time: {run_times_ms.max():.02f}ms")
+
+
+if __name__ == "__main__":
+    main()
