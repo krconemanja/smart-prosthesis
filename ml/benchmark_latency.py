@@ -40,6 +40,12 @@ def parse_args() -> argparse.Namespace:
         default=1000,
         help="How many runs to benchmark. Default: %(default)s",
     )
+    parser.add_argument(
+        "--threads",
+        type=int,
+        default=3,
+        help="How many threads to use. Default: %(default)s which leaves one of the Pi's 4 cores free. 0 lets ONNX Runtime decide.",
+    )
 
     args = parser.parse_args()
 
@@ -47,6 +53,8 @@ def parse_args() -> argparse.Namespace:
         parser.error("Amount of warm-up runs should be non-negative.")
     if args.runs <= 0:
         parser.error("Amount of timed runs should be positive.")
+    if args.threads < 0:
+        parser.error("Amount of threads should be 0 or more.")
 
     return args
 
@@ -59,7 +67,9 @@ def main() -> None:
     rng = np.random.default_rng()
 
     onnx_path = REPO_ROOT / "ml" / "models" / f"{args.model}.onnx"
-    session = ort.InferenceSession(onnx_path)
+    options = ort.SessionOptions()
+    options.intra_op_num_threads = args.threads
+    session = ort.InferenceSession(path_or_bytes=onnx_path, sess_options=options)
 
     shape = tuple(session.get_inputs()[0].shape)
     dummy_input = rng.standard_normal(size=shape, dtype=np.float32)
