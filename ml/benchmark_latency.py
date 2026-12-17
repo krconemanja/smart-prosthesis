@@ -7,6 +7,7 @@ Usage:
 """
 
 import argparse
+import sys
 import time
 
 import numpy as np
@@ -44,7 +45,8 @@ def parse_args() -> argparse.Namespace:
         "--threads",
         type=int,
         default=3,
-        help="How many threads to use. Default: %(default)s which leaves one of the Pi's 4 cores free. 0 lets ONNX Runtime decide.",
+        help="How many threads to use. Default: %(default)s, which leaves "
+        "one of the Pi's 4 cores free. 0 lets ONNX Runtime decide.",
     )
 
     args = parser.parse_args()
@@ -67,6 +69,12 @@ def main() -> None:
     rng = np.random.default_rng()
 
     onnx_path = REPO_ROOT / "ml" / "models" / f"{args.model}.onnx"
+    if not onnx_path.exists():
+        sys.exit(
+            f"The ONNX file {onnx_path} doesn't exist. "
+            f"Run 'python -m ml.export_onnx --model {args.model}' first."
+        )
+
     options = ort.SessionOptions()
     options.intra_op_num_threads = args.threads
     session = ort.InferenceSession(path_or_bytes=onnx_path, sess_options=options)
@@ -74,6 +82,11 @@ def main() -> None:
     shape = tuple(session.get_inputs()[0].shape)
     dummy_input = rng.standard_normal(size=shape, dtype=np.float32)
     input_name = session.get_inputs()[0].name
+
+    print(f"Model: {args.model}")
+    print(f"Warm-up runs: {args.warmup}")
+    print(f"Timed runs: {args.runs}")
+    print(f"Threads: {args.threads}\n")
 
     # Warm-up
     for _ in range(args.warmup):
@@ -88,11 +101,6 @@ def main() -> None:
         run_times.append(run_time)
 
     run_times_ms = np.asarray(run_times) * 1000
-
-    print(f"Model: {args.model}")
-    print(f"Warm-up runs: {args.warmup}")
-    print(f"Timed runs: {args.runs}")
-    print(f"Threads: {args.threads}\n")
 
     print(f"Minimum inference time: {run_times_ms.min():.02f}ms")
     print(f"Median inference time: {np.median(run_times_ms):.02f}ms")
