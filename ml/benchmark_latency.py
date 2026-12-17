@@ -1,9 +1,15 @@
-"""Dosctring short
+"""Measure the inference time of one exported ONNX model.
 
-Docstring longer
+Takes a random input of the model's shape, runs untimed warm-up runs, then timed session.run() calls.
+
+Numbers from laptop runs are only useful for comparing different backbones.
+The numbers from Pi runs are the ones that show actual performance.
+
+Prints:
+    min, median, p95, p99, max inference times.
 
 Usage:
-    python -m ml.benchmark_latency --model resnet18
+    python -m ml.benchmark_latency --model resnet18 --warmup 15 --runs 2000 --threads 4
 """
 
 import argparse
@@ -62,7 +68,7 @@ def parse_args() -> argparse.Namespace:
 
 
 def main() -> None:
-    """Docstring"""
+    """Runs warm-up, then the timed runs. Prints the settings and inference times."""
 
     args = parse_args()
 
@@ -75,6 +81,11 @@ def main() -> None:
             f"Run 'python -m ml.export_onnx --model {args.model}' first."
         )
 
+    print(f"Model: {args.model}")
+    print(f"Warm-up runs: {args.warmup}")
+    print(f"Timed runs: {args.runs}")
+    print(f"Threads: {args.threads}\n")
+
     options = ort.SessionOptions()
     options.intra_op_num_threads = args.threads
     session = ort.InferenceSession(path_or_bytes=onnx_path, sess_options=options)
@@ -82,11 +93,6 @@ def main() -> None:
     shape = tuple(session.get_inputs()[0].shape)
     dummy_input = rng.standard_normal(size=shape, dtype=np.float32)
     input_name = session.get_inputs()[0].name
-
-    print(f"Model: {args.model}")
-    print(f"Warm-up runs: {args.warmup}")
-    print(f"Timed runs: {args.runs}")
-    print(f"Threads: {args.threads}\n")
 
     # Warm-up
     for _ in range(args.warmup):
