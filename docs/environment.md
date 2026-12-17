@@ -1,14 +1,14 @@
 # Development Environment
 
-Hardware and software used for development, training, and timing measurements. Last updated 16-12-2026.
+Hardware and software used for development, training, and timing measurements. Last updated 17-12-2026.
 
 ## Host
 
 | Item | Specification |
 |---|---|
 | OS | Ubuntu 26.04.1 LTS |
-| Kernel | 7.0.0-44-generic |
-| CPU | AMD Ryzen AI 7 350 w/ Radeon 860M (16 threads) |
+| Kernel | 7.0.0-48-generic |
+| CPU | AMD Ryzen AI 7 350 w/ Radeon 860M (8 cores, 16 threads) |
 | RAM | 30 GiB |
 | GPU | None used; PyTorch CPU build |
 
