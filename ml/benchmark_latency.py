@@ -89,6 +89,11 @@ def main() -> None:
 
     run_times_ms = np.asarray(run_times) * 1000
 
+    print(f"Model: {args.model}")
+    print(f"Warm-up runs: {args.warmup}")
+    print(f"Timed runs: {args.runs}")
+    print(f"Threads: {args.threads}\n")
+
     print(f"Minimum inference time: {run_times_ms.min():.02f}ms")
     print(f"Median inference time: {np.median(run_times_ms):.02f}ms")
     print(f"95th percentile inference time: {np.percentile(run_times_ms, 95):.02f}ms")
