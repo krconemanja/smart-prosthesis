@@ -35,6 +35,7 @@ Exact versions are pinned in [`requirements.txt`](../requirements.txt). Setup st
 | onnxruntime | CPU inference and latency measurement |
 | onnxscript | Needed by `torch.onnx.export` to build the ONNX graph |
 | opencv-python | Camera capture, live demo |
+| pillow | Resizing and cropping camera frames without PyTorch (on the Pi) |
 | numpy | Array computation |
 | scipy | Signal processing, statistical tests |
 | scikit-learn | LDA classifier, evaluation metrics |
