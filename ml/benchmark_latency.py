@@ -81,11 +81,13 @@ def parse_args() -> argparse.Namespace:
     return args
 
 
-def append_row(path: Path, row: dict, write_header: bool) -> None:
+def append_row(path: Path, row: dict) -> None:
     """Appends a row to a CSV file.
 
     If write_header true, also writes the header.
     """
+
+    write_header = not path.exists()
 
     with open(path, "a", newline="") as f:
         writer = csv.DictWriter(f, fieldnames=row.keys())
@@ -162,8 +164,7 @@ def main() -> None:
             "max_ms": round(float(max_ms), 3),
         }
 
-        write_header = not args.output.exists()
-        append_row(path=args.output, row=row, write_header=write_header)
+        append_row(path=args.output, row=row)
 
         print(f"Saved results to {args.output}")
 
