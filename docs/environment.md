@@ -1,6 +1,6 @@
 # Development Environment
 
-Hardware and software used for development, training, and timing measurements. Last updated 17-12-2026.
+Hardware and software used for development, training, and timing measurements. Last updated 18-12-2026.
 
 ## Host
 
@@ -43,3 +43,4 @@ Exact versions are pinned in [`requirements.txt`](../requirements.txt). Setup st
 | PyYAML | Configuration and session metadata |
 | pytest | Tests |
 | ruff | Linting and formatting |
+| pyright | Type checking |
