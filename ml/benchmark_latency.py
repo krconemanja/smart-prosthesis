@@ -81,6 +81,19 @@ def parse_args() -> argparse.Namespace:
     return args
 
 
+def append_row(path: Path, row: dict, write_header: bool) -> None:
+    """Appends a row to a CSV file.
+
+    If write_header true, also writes the header.
+    """
+
+    with open(path, "a", newline="") as f:
+        writer = csv.DictWriter(f, fieldnames=row.keys())
+        if write_header:
+            writer.writeheader()
+        writer.writerow(row)
+
+
 def main() -> None:
     """Runs warm-up, then the timed runs. Prints the settings and inference times."""
 
@@ -150,12 +163,7 @@ def main() -> None:
         }
 
         write_header = not args.output.exists()
-
-        with open(args.output, "a", newline="") as f:
-            writer = csv.DictWriter(f, fieldnames=row.keys())
-            if write_header:
-                writer.writeheader()
-            writer.writerow(row)
+        append_row(path=args.output, row=row, write_header=write_header)
 
         print(f"Saved results to {args.output}")
 
