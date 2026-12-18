@@ -56,6 +56,11 @@ def check_onnx_matches_pytorch(
     )
     onnx_logits = outputs[0]
 
+    if not isinstance(onnx_logits, np.ndarray):
+        raise TypeError(
+            f"ONNX model returned {type(onnx_logits).__name__}. It needs to return an np.ndarray."
+        )
+
     with torch.no_grad():
         torch_logits = model(img_tensor).numpy()
 

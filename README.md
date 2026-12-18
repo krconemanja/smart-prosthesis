@@ -31,10 +31,10 @@ pip install -r requirements.txt
 
 This installs the pinned dependencies and the project itself in editable mode (`-e .`), so `ml` can be imported from anywhere (`from ml.model import build_model`) and changes to the code apply without reinstalling.
 
-Run the linter, formatter check and tests from the repository root:
+Run the linter, formatter check, type checker and tests from the repository root:
 
 ```bash
-ruff check && ruff format --check && pytest -v
+ruff check && ruff format --check && pyright && pytest -v
 ```
 
 The first run downloads the pretrained ImageNet weights (~100 MB) to `~/.cache/torch`.
