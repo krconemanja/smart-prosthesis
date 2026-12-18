@@ -5,16 +5,22 @@ Takes a random input of the model's shape, runs untimed warm-up runs, then timed
 Numbers from laptop runs are only useful for comparing different backbones.
 The numbers from Pi runs are the ones that show actual performance.
 
+With the --output option, it appends measured data as one row to a CSV file.
+
 Prints:
     min, median, p95, p99, max inference times.
 
 Usage:
-    python -m ml.benchmark_latency --model resnet18 --warmup 15 --runs 2000 --threads 4
+    python -m ml.benchmark_latency --model resnet18 --warmup 15 --runs 2000 --threads 4 --output latency.csv
 """
 
 import argparse
+import csv
+import platform
 import sys
 import time
+from datetime import datetime
+from pathlib import Path
 
 import numpy as np
 import onnxruntime as ort
@@ -54,6 +60,12 @@ def parse_args() -> argparse.Namespace:
         help="How many threads to use. Default: %(default)s, which leaves "
         "one of the Pi's 4 cores free. 0 lets ONNX Runtime decide.",
     )
+    parser.add_argument(
+        "--output",
+        type=Path,
+        default=None,
+        help="CSV file to append one row of results to. Leave it out to only print the results.",
+    )
 
     args = parser.parse_args()
 
@@ -63,6 +75,8 @@ def parse_args() -> argparse.Namespace:
         parser.error("Amount of timed runs should be positive.")
     if args.threads < 0:
         parser.error("Amount of threads should be 0 or more.")
+    if args.output and not args.output.parent.exists():
+        parser.error("The output folder doesn't exist.")
 
     return args
 
@@ -108,11 +122,42 @@ def main() -> None:
 
     run_times_ms = np.asarray(run_times) * 1000
 
-    print(f"Minimum inference time: {run_times_ms.min():.02f}ms")
-    print(f"Median inference time: {np.median(run_times_ms):.02f}ms")
-    print(f"95th percentile inference time: {np.percentile(run_times_ms, 95):.02f}ms")
-    print(f"99th percentile inference time: {np.percentile(run_times_ms, 99):.02f}ms")
-    print(f"Maximum inference time: {run_times_ms.max():.02f}ms")
+    min_ms = run_times_ms.min()
+    median_ms = np.median(run_times_ms)
+    p95_ms = np.percentile(run_times_ms, 95)
+    p99_ms = np.percentile(run_times_ms, 99)
+    max_ms = run_times_ms.max()
+
+    print(f"Minimum inference time: {min_ms:.02f}ms")
+    print(f"Median inference time: {median_ms:.02f}ms")
+    print(f"95th percentile inference time: {p95_ms:.02f}ms")
+    print(f"99th percentile inference time: {p99_ms:.02f}ms")
+    print(f"Maximum inference time: {max_ms:.02f}ms")
+
+    if args.output is not None:
+        row = {
+            "date": datetime.now().isoformat(timespec="seconds"),
+            "host": platform.node(),
+            "model": args.model,
+            "threads": args.threads,
+            "warmup": args.warmup,
+            "runs": args.runs,
+            "min_ms": round(float(min_ms), 3),
+            "median_ms": round(float(median_ms), 3),
+            "p95_ms": round(float(p95_ms), 3),
+            "p99_ms": round(float(p99_ms), 3),
+            "max_ms": round(float(max_ms), 3),
+        }
+
+        write_header = not args.output.exists()
+
+        with open(args.output, "a", newline="") as f:
+            writer = csv.DictWriter(f, fieldnames=row.keys())
+            if write_header:
+                writer.writeheader()
+            writer.writerow(row)
+
+        print(f"Saved results to {args.output}")
 
 
 if __name__ == "__main__":
