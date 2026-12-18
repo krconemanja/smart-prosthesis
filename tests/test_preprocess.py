@@ -14,11 +14,14 @@ TO_PILLOW = {
 }
 
 
+@pytest.mark.parametrize(
+    "rgb_size", [(480, 640, 3), (641, 481, 3), (200, 224, 3), (481, 481, 3)]
+)
 @pytest.mark.parametrize("model_name", list(BACKBONES))
-def test_preprocess_frame_matches_torchvision(model_name):
+def test_preprocess_frame_matches_torchvision(model_name, rgb_size):
     # Random input of correct shape
     rng = np.random.default_rng(0)
-    rgb = rng.integers(low=0, high=256, size=(480, 640, 3), dtype=np.uint8)
+    rgb = rng.integers(low=0, high=256, size=rgb_size, dtype=np.uint8)
 
     # Get model's transform
     _, weights = BACKBONES[model_name]
