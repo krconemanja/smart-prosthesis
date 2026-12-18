@@ -75,8 +75,8 @@ def parse_args() -> argparse.Namespace:
         parser.error("Amount of timed runs should be positive.")
     if args.threads < 0:
         parser.error("Amount of threads should be 0 or more.")
-    if args.output and not args.output.parent.exists():
-        parser.error("The output folder doesn't exist.")
+    if args.output is not None and not args.output.parent.exists():
+        parser.error(f"The folder {args.output.parent} doesn't exist.")
 
     return args
 
@@ -84,7 +84,7 @@ def parse_args() -> argparse.Namespace:
 def append_row(path: Path, row: dict) -> None:
     """Appends a row to a CSV file.
 
-    If write_header true, also writes the header.
+    Writes the header first if the file doesn't exist yet.
     """
 
     write_header = not path.exists()
