@@ -6,6 +6,7 @@ onnx==1.23.2
 onnxruntime==1.31.0
 onnxscript==0.7.2
 opencv-python==5.0.0.93
+pillow==13.0.0
 numpy==2.5.2
 scipy==1.18.1
 scikit-learn==1.9.1
@@ -15,7 +16,6 @@ PyYAML==6.0.3
 pytest==9.2.0
 ruff==0.17.6
 pyright==1.1.414
-pillow==13.0.0
 
 # This project's own code (ml/), installed in editable mode so edits apply
 # without reinstalling. Run pip from the repository root.
