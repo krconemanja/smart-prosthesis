@@ -1,4 +1,4 @@
-# Runs lint, format check and tests on every PR and every push to main.
+# Runs lint, format check, type check and tests on every PR and every push to main.
 name: Checks
 
 on:
@@ -36,6 +36,9 @@ jobs:
 
       - name: Format check
         run: ruff format --check
+
+      - name: Type check
+        run: pyright
 
       - name: Tests
         run: pytest -v
