@@ -85,7 +85,7 @@ Measure how long an exported model takes per image:
 python -m ml.benchmark_latency --model mobilenet_v3_small
 ```
 
-It does 10 untimed warm-up runs, then times 1000 runs on a random input and prints the minimum, median, 95th and 99th percentile and maximum. It uses 3 threads by default, which leaves one of the Pi's 4 cores free for the camera and EMG code. `python -m ml.benchmark_latency --help` lists the options.
+It does 10 untimed warm-up runs, then times 1000 runs on a random input and prints the minimum, median, 95th and 99th percentile and maximum. It uses 3 threads by default, which leaves one of the Pi's 4 cores free for the camera and EMG code. `python -m ml.benchmark_latency --help` lists the options. With `--output latency.csv` it also adds one row per run to a CSV file (date, machine, settings and the five times), so I can collect a whole sweep of runs in one file.
 
 The development machine and toolchain are described in [docs/environment.md](docs/environment.md).
 
