@@ -40,3 +40,6 @@ def test_preprocess_frame_matches_torchvision(model_name, rgb_size):
 
     # Compare
     np.testing.assert_allclose(actual=processed_image, desired=reference, atol=1e-5)
+
+    # Check the output is contiguous
+    assert processed_image.flags["C_CONTIGUOUS"]

@@ -62,4 +62,4 @@ def preprocess_frame(
     # Add dimension for batch size
     image_np = np.expand_dims(image_np, 0)
 
-    return image_np
+    return np.ascontiguousarray(image_np)
