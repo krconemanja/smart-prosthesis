@@ -1,3 +1,5 @@
+"""Tests for ml/evaluate.py"""
+
 import pytest
 
 from ml.evaluate import confusion_matrix, per_class_accuracy, top_k_accuracy
