@@ -15,7 +15,7 @@ This is a student project, not a medical device. Don't use it on anyone.
 
 ## Status
 
-Still early. The vision training code works and has tests: the model (`ml/model.py`), the dataset code (`ml/dataset.py`, which lists the photos, splits them by object into train/val/test and does augmentation), the training script (`ml/train.py`) and the evaluation script (`ml/evaluate.py`, which prints accuracy, a confusion matrix, top-k accuracy and the average number of switches). There's also a script that makes smaller copies of the photos so training loads faster (`ml/resize_images.py`). There's also an export script (`ml/export_onnx.py`) that turns a checkpoint into an ONNX file for the Pi and checks that ONNX Runtime gives the same outputs as PyTorch, and a script that measures how long an exported model takes per image (`ml/benchmark_latency.py`). There's also `ml/preprocess.py`, which prepares a camera frame for the model with Pillow and numpy instead of torchvision, since the Pi won't have PyTorch. A test checks that it gives the same input as torchvision for all four backbones. For B there's the switch logic (`ml/grasp_selector.py`), which ranks the grasps from the model's output and steps to the next guess on each switch, tested so far with made-up inputs. I only have a small pilot set of photos so far (five objects, one class has none), so the results don't mean anything yet. Next I need to take the full set of photos.
+Still early. The vision training code works and has tests: the model (`ml/model.py`), the dataset code (`ml/dataset.py`, which lists the photos, splits them by object into train/val/test and does augmentation), the training script (`ml/train.py`) and the evaluation script (`ml/evaluate.py`, which prints accuracy, a confusion matrix, top-k accuracy and the average number of switches). There's also a script that makes smaller copies of the photos so training loads faster (`ml/resize_images.py`). There's also an export script (`ml/export_onnx.py`) that turns a checkpoint into an ONNX file for the Pi and checks that ONNX Runtime gives the same outputs as PyTorch, and a script that measures how long an exported model takes per image (`ml/benchmark_latency.py`). There's also `ml/preprocess.py`, which prepares a camera frame for the model with Pillow and numpy instead of torchvision, since the Pi won't have PyTorch. A test checks that it gives the same input as torchvision for all four backbones. For B there's the switch logic (`ml/grasp_selector.py`), which ranks the grasps from the model's output and steps to the next guess on each switch, tested so far with made-up inputs. I only have a small pilot set of photos so far (five objects, one class has none), so the results don't mean anything yet. On the EMG side, `firmware/src/main.cpp` runs on an Arduino Uno R3 and streams two SEN0240 channels at 500 Hz over USB serial (`ch0,ch1` at 115200 baud), verified on both sensors. Next I need to read and plot the EMG stream in Python and take the full set of vision photos.
 
 ## Setup
 
@@ -87,21 +87,30 @@ python -m ml.benchmark_latency --model mobilenet_v3_small
 
 It does 10 untimed warm-up runs, then times 1000 runs on a random input and prints the minimum, median, 95th and 99th percentile and maximum. It uses 3 threads by default, which leaves one of the Pi's 4 cores free for the camera and EMG code. `python -m ml.benchmark_latency --help` lists the options. With `--output latency.csv` it also adds one row per run to a CSV file (date, machine, settings and the five times), so I can collect a whole sweep of runs in one file.
 
+Build, format-check and flash the Arduino Uno EMG firmware (requires PlatformIO and `clang-format`):
+
+```bash
+clang-format --dry-run --Werror firmware/src/*.cpp && pio run -d firmware
+pio run -d firmware -t upload && pio device monitor -d firmware
+```
+
 The development machine and toolchain are described in [docs/environment.md](docs/environment.md).
 
 ## Repository layout
 
 ```
 docs/               environment, references, devlog, design decision records (adr/)
+firmware/           Arduino Uno EMG acquisition firmware (PlatformIO, C++)
 ml/                 vision grasp classifier: model, dataset code, resize, augmentation preview, training, evaluation, ONNX export and latency scripts, preprocessing without torch, switch logic
 ml/models/          saved checkpoints (not committed) and ONNX exports (only the final one gets committed)
 tests/              pytest tests for ml/
+.clang-format       C++ formatting rules (Google style, 4-space indent, 88-char lines)
 pyproject.toml      package definition, so ml/ can be imported from anywhere
 pytest.ini          pytest configuration
 requirements.txt    pinned Python dependencies
 ```
 
-Recorded data lives in `data/` and is not committed: the original photos in `data/vision/`, the resized copies in `data/vision_small/`. More directories (ROS 2 packages, firmware, hardware files) will be added as the project grows. Design decisions are recorded in [docs/adr/](docs/adr/).
+Recorded data lives in `data/` and is not committed: the original photos in `data/vision/`, the resized copies in `data/vision_small/`. More directories (EMG Python code, ROS 2 packages, hardware files) will be added as the project grows. Design decisions are recorded in [docs/adr/](docs/adr/).
 
 ## References
 

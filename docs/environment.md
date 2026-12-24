@@ -1,6 +1,6 @@
 # Development Environment
 
-Hardware and software used for development, training, and timing measurements. Last updated 18-12-2026.
+Hardware and software used for development, training, and timing measurements. Last updated 24-12-2026.
 
 ## Host
 
@@ -22,6 +22,8 @@ Training runs CPU-only on this machine, and training timings are measured here. 
 | g++ | 15.2.0 |
 | CMake | 4.2.3 |
 | ROS 2 | Lyrical Luth |
+| PlatformIO Core | 6.2.0 |
+| clang-format | 21.1.8 |
 
 ## Python dependencies
 
