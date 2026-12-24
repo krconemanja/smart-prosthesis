@@ -1,5 +1,6 @@
 """Read and parse two-channel EMG samples streamed from the Arduino Uno."""
 
+import time
 from collections.abc import Iterator
 
 import serial
@@ -48,6 +49,11 @@ def read_samples(
     """
 
     with serial.Serial(port=port, baudrate=baudrate, timeout=timeout) as ser:
+        # Arduino reboot takes ~1.5s so we first wait before reading
+        # We also clear any existing data in the buffer to start clean
+        time.sleep(2.0)
+        ser.reset_input_buffer()
+
         while True:
             raw = ser.readline()
             line = raw.decode(encoding="ascii", errors="ignore")
