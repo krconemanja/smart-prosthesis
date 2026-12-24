@@ -1,8 +1,14 @@
 """Read and parse two-channel EMG samples streamed from the Arduino Uno."""
 
+from collections.abc import Iterator
+
+import serial
+
 # Arduino Uno's ADC is 10-bit, so valid values are in the range 0-1023
 ADC_MIN = 0
 ADC_MAX = 1023
+
+DEFAULT_BAUDRATE = 115200
 
 
 def parse_sample(line: str) -> tuple[int, int] | None:
@@ -28,3 +34,24 @@ def parse_sample(line: str) -> tuple[int, int] | None:
         return None
 
     return ch0, ch1
+
+
+def read_samples(
+    port: str,
+    baudrate: int = DEFAULT_BAUDRATE,
+    timeout: float = 1.0,
+) -> Iterator[tuple[int, int]]:
+    """Stream valid (ch0, ch1) ADC samples from the Arduino over serial.
+
+    Malformed or out-of-range lines (such as reset noise on connect) are
+    skipped.
+    """
+
+    with serial.Serial(port=port, baudrate=baudrate, timeout=timeout) as ser:
+        while True:
+            raw = ser.readline()
+            line = raw.decode(encoding="ascii", errors="ignore")
+            val = parse_sample(line=line)
+
+            if val is not None:
+                yield val
