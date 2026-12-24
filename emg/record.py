@@ -82,6 +82,11 @@ def record_csv(
 
 
 def main() -> None:
+    """Record sEMG samples from serial.
+
+    Print how many samples were recorded.
+    """
+
     args = parse_args()
 
     count = record_csv(
