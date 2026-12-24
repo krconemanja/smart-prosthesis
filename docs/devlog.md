@@ -5,7 +5,7 @@ Progress log for the smart prosthesis project, newest entry first. Weeks are cou
 ## Week 11 (21-12-2026 - 27-12-2026)
 
 - Set up PlatformIO in `firmware/` for the Arduino Uno R3 and wrote `firmware/src/main.cpp`, which samples two SEN0240 EMG channels (`A0`, `A1`) at 500 Hz on a `micros()` schedule and prints `ch0,ch1` over serial at 115200 baud. Tested on both sensors: resting baseline sits around 304 (~1.5 V on the 5 V 10-bit ADC), and a floating channel cycles every 10 samples on 50 Hz mains hum, confirming the 500 Hz rate.
-- Added `.clang-format` (Google style, 4-space indent, 88-char lines), `build_src_flags = -Wall -Wextra -Werror` in `firmware/platformio.ini` (so strict flags apply only to `firmware/src/` and not the Arduino core), and a `firmware` job in `.github/workflows/checks.yaml` that checks formatting and builds the firmware on every PR.
+- Added `.clang-format` (Google style, 4-space indent, 88-char lines), `build_src_flags = -Wall -Wextra -Werror` in `firmware/platformio.ini` (so strict flags apply only to `firmware/src/` and not the Arduino core), and a `firmware` job in `.github/workflows/checks.yaml` that checks formatting and builds the firmware on every PR. (#29)
 
 ## Week 10 (14-12-2026 - 20-12-2026)
 
