@@ -7,7 +7,7 @@ on:
   pull_request:
 
 jobs:
-  checks:
+  python:
     runs-on: ubuntu-latest
     steps:
       - name: Check out the repository
