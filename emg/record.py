@@ -1,10 +1,51 @@
 """Record two-channel EMG samples from the Arduino to a CSV file."""
 
+import argparse
 import csv
 import time
 from pathlib import Path
 
 from emg.serial_reader import DEFAULT_BAUDRATE, read_samples
+
+
+def parse_args() -> argparse.Namespace:
+    """Read the sEMG recording settings from the command line."""
+
+    parser = argparse.ArgumentParser(description="Save sensor readings to a .csv file.")
+
+    parser.add_argument(
+        "--output",
+        type=Path,
+        default=Path("/tmp/test_emg.csv"),
+        help="Where to save the .csv file. Default: %(default)s",
+    )
+    parser.add_argument(
+        "--duration",
+        type=float,
+        default=10.0,
+        help="How long to record for. Default: %(default)s",
+    )
+    parser.add_argument(
+        "--port",
+        type=str,
+        default="/dev/ttyACM0",
+        help="Which port to read from. Default: %(default)s",
+    )
+    parser.add_argument(
+        "--baudrate",
+        type=int,
+        default=DEFAULT_BAUDRATE,
+        help="Which baudrate to use. Default: %(default)s",
+    )
+
+    args = parser.parse_args()
+
+    if args.duration <= 0:
+        parser.error("Duration in seconds must be positive.")
+    if args.baudrate <= 0:
+        parser.error("Baudrate must be positive.")
+
+    return args
 
 
 def record_csv(
@@ -38,3 +79,22 @@ def record_csv(
             count += 1
 
         return count
+
+
+def main() -> None:
+    args = parse_args()
+
+    count = record_csv(
+        port=args.port,
+        output_path=args.output,
+        duration_s=args.duration,
+        baudrate=args.baudrate,
+    )
+
+    print(
+        f"Recorded {count} samples in {args.duration} s ({count / args.duration} Hz) to {args.output}"
+    )
+
+
+if __name__ == "__main__":
+    main()
