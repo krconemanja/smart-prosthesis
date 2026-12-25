@@ -56,6 +56,10 @@ def read_samples(
 
         while True:
             raw = ser.readline()
+
+            if not raw:
+                raise TimeoutError(f"No data received from {port} within {timeout}s")
+
             line = raw.decode(encoding="ascii", errors="ignore")
             val = parse_sample(line=line)
 
