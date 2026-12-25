@@ -15,7 +15,7 @@ This is a student project, not a medical device. Don't use it on anyone.
 
 ## Status
 
-Still early. The vision training code works and has tests: the model (`ml/model.py`), the dataset code (`ml/dataset.py`, which lists the photos, splits them by object into train/val/test and does augmentation), the training script (`ml/train.py`) and the evaluation script (`ml/evaluate.py`, which prints accuracy, a confusion matrix, top-k accuracy and the average number of switches). There's also a script that makes smaller copies of the photos so training loads faster (`ml/resize_images.py`). There's also an export script (`ml/export_onnx.py`) that turns a checkpoint into an ONNX file for the Pi and checks that ONNX Runtime gives the same outputs as PyTorch, and a script that measures how long an exported model takes per image (`ml/benchmark_latency.py`). There's also `ml/preprocess.py`, which prepares a camera frame for the model with Pillow and numpy instead of torchvision, since the Pi won't have PyTorch. A test checks that it gives the same input as torchvision for all four backbones. For B there's the switch logic (`ml/grasp_selector.py`), which ranks the grasps from the model's output and steps to the next guess on each switch, tested so far with made-up inputs. I only have a small pilot set of photos so far (five objects, one class has none), so the results don't mean anything yet. On the EMG side, `firmware/src/main.cpp` runs on an Arduino Uno R3 and streams two SEN0240 channels at 500 Hz over USB serial (`ch0,ch1` at 115200 baud), verified on both sensors. Next I need to read and plot the EMG stream in Python and take the full set of vision photos.
+Still early. The vision training code works and has tests: the model (`ml/model.py`), the dataset code (`ml/dataset.py`, which lists the photos, splits them by object into train/val/test and does augmentation), the training script (`ml/train.py`) and the evaluation script (`ml/evaluate.py`, which prints accuracy, a confusion matrix, top-k accuracy and the average number of switches). There's also a script that makes smaller copies of the photos so training loads faster (`ml/resize_images.py`). There's also an export script (`ml/export_onnx.py`) that turns a checkpoint into an ONNX file for the Pi and checks that ONNX Runtime gives the same outputs as PyTorch, and a script that measures how long an exported model takes per image (`ml/benchmark_latency.py`). There's also `ml/preprocess.py`, which prepares a camera frame for the model with Pillow and numpy instead of torchvision, since the Pi won't have PyTorch. A test checks that it gives the same input as torchvision for all four backbones. For B there's the switch logic (`ml/grasp_selector.py`), which ranks the grasps from the model's output and steps to the next guess on each switch, tested so far with made-up inputs. I only have a small pilot set of photos so far (five objects, one class has none), so the results don't mean anything yet. On the EMG side, `firmware/src/main.cpp` runs on an Arduino Uno R3 and streams two SEN0240 channels at 500 Hz over USB serial (`ch0,ch1` at 115200 baud). On the host, `emg/serial_reader.py` parses and streams samples over `pyserial`, `emg/record.py` saves timed clips to CSV (measured at 499.4 Hz over 5 s and 10 s), and `emg/plot.py` plots both channels. Next I need to add EMG signal processing (filtering and envelope extraction) and take the full set of vision photos.
 
 ## Setup
 
@@ -29,7 +29,7 @@ source .venv/bin/activate
 pip install -r requirements.txt
 ```
 
-This installs the pinned dependencies and the project itself in editable mode (`-e .`), so `ml` can be imported from anywhere (`from ml.model import build_model`) and changes to the code apply without reinstalling.
+This installs the pinned dependencies and the project itself in editable mode (`-e .`), so `ml` and `emg` can be imported from anywhere (`from ml.model import build_model`) and changes to the code apply without reinstalling.
 
 Run the linter, formatter check, type checker and tests from the repository root:
 
@@ -94,23 +94,33 @@ clang-format --dry-run --Werror firmware/src/*.cpp && pio run -d firmware
 pio run -d firmware -t upload && pio device monitor -d firmware
 ```
 
+Record a timed EMG clip from the Arduino to a CSV file and plot both channels:
+
+```bash
+python -m emg.record --output /tmp/test_emg.csv --duration 10
+python -m emg.plot /tmp/test_emg.csv
+```
+
+Pass `--save out.png` to `emg.plot` to save the figure instead of opening a window.
+
 The development machine and toolchain are described in [docs/environment.md](docs/environment.md).
 
 ## Repository layout
 
 ```
 docs/               environment, references, devlog, design decision records (adr/)
+emg/                Python EMG acquisition: serial parser/reader, CSV recorder, two-channel plotter
 firmware/           Arduino Uno EMG acquisition firmware (PlatformIO, C++)
 ml/                 vision grasp classifier: model, dataset code, resize, augmentation preview, training, evaluation, ONNX export and latency scripts, preprocessing without torch, switch logic
 ml/models/          saved checkpoints (not committed) and ONNX exports (only the final one gets committed)
-tests/              pytest tests for ml/
+tests/              pytest tests for ml/ and emg/
 .clang-format       C++ formatting rules (Google style, 4-space indent, 88-char lines)
-pyproject.toml      package definition, so ml/ can be imported from anywhere
+pyproject.toml      package definition, so ml/ and emg/ can be imported from anywhere
 pytest.ini          pytest configuration
 requirements.txt    pinned Python dependencies
 ```
 
-Recorded data lives in `data/` and is not committed: the original photos in `data/vision/`, the resized copies in `data/vision_small/`. More directories (EMG Python code, ROS 2 packages, hardware files) will be added as the project grows. Design decisions are recorded in [docs/adr/](docs/adr/).
+Recorded data lives in `data/` and is not committed: the original photos in `data/vision/`, the resized copies in `data/vision_small/`. More directories (ROS 2 packages, hardware files) will be added as the project grows. Design decisions are recorded in [docs/adr/](docs/adr/).
 
 ## References
 
