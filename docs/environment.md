@@ -1,6 +1,6 @@
 # Development Environment
 
-Hardware and software used for development, training, and timing measurements. Last updated 24-12-2026.
+Hardware and software used for development, training, and timing measurements. Last updated 25-12-2026.
 
 ## Host
 
@@ -47,3 +47,4 @@ Exact versions are pinned in [`requirements.txt`](../requirements.txt). Setup st
 | pytest | Tests |
 | ruff | Linting and formatting |
 | pyright | Type checking |
+| pyserial | Reading the EMG stream from the Arduino over USB serial |
