@@ -10,6 +10,7 @@ Usage:
 """
 
 import argparse
+import json
 from pathlib import Path
 
 import numpy as np
@@ -75,14 +76,34 @@ def check_onnx_matches_pytorch(
     print("Outputs from PyTorch and ONNX Runtime match.")
 
 
+def save_metadata(
+    path: Path,
+    model_name: str,
+    classes: list[str],
+    resize_size: int,
+    crop_size: int,
+    resample: str,
+) -> None:
+    """Write the model's classes and preprocessing settings to a JSON file."""
+
+    metadata = {
+        "model_name": model_name,
+        "classes": classes,
+        "resize_size": resize_size,
+        "crop_size": crop_size,
+        "resample": resample,
+    }
+    path.write_text(json.dumps(metadata, indent=2) + "\n", encoding="utf-8")
+
+
 def main() -> None:
-    """Loads checkpoint, exports to onnx, checks if it was successful
-    and if it gives same output as the PyTorch model.
+    """Load a checkpoint, export it to ONNX with a metadata JSON sidecar,
+    and check that ONNX Runtime matches PyTorch.
     """
 
     args = parse_args()
 
-    model, preprocess, _ = load_checkpoint(
+    model, preprocess, checkpoint = load_checkpoint(
         path=REPO_ROOT / "ml" / "models" / f"best_{args.model}.pt", device="cpu"
     )
 
@@ -92,13 +113,24 @@ def main() -> None:
     dummy_input = torch.randn(1, 3, crop_size, crop_size)
 
     onnx_path = REPO_ROOT / "ml" / "models" / f"{args.model}.onnx"
+    metadata_path = onnx_path.with_suffix(".json")
 
     torch.onnx.export(model, (dummy_input,), onnx_path, external_data=False)
 
     loaded_model = onnx.load(onnx_path)
     onnx.checker.check_model(loaded_model)
 
+    save_metadata(
+        path=metadata_path,
+        model_name=checkpoint["model_name"],
+        classes=checkpoint["classes"],
+        resize_size=preprocess.resize_size[0],
+        crop_size=crop_size,
+        resample=preprocess.interpolation.value,
+    )
+
     print(f"ONNX model saved to {onnx_path}")
+    print(f"ONNX metadata saved to {metadata_path}")
 
     check_onnx_matches_pytorch(model=model, preprocess=preprocess, onnx_path=onnx_path)
 
